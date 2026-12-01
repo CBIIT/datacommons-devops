@@ -10,7 +10,6 @@ provisions the equivalent DataDog resources:
 Required environment variables:
   DD_API_KEY              DataDog API key
   DD_APP_KEY              DataDog application key
-  DD_ALERT_EMAIL          Fallback alert email (used when CSV Alert_Email is blank)
   DD_PRIVATE_LOCATION_ID  Private synthetics location ID (e.g. pl:name:abc123)
   DD_SITE                 Optional — DataDog site, defaults to datadoghq.com
 
@@ -18,8 +17,8 @@ CSV column "Alert_Email" — email addresses notified by the row's monitors,
 alongside its Slack_Channel. Separate several addresses with ";" (no comma,
 so the field needs no quoting), e.g.
   ctostpms@nih.gov;nci-fnl-datacommons-devops@nih.gov
-When blank, DD_ALERT_EMAIL is used instead. Each address appears once in
-the message even if it is listed twice.
+When blank, the row's monitors send no email (Slack only). Each address
+appears once in the message even if it is listed twice.
 
 DataDog Slack notifications use @slack-<workspace>-<channel> syntax. The
 Slack_Channel values in the CSV are channel IDs; these must match a channel
@@ -252,7 +251,7 @@ def setMonitors(input_url):
 
             project = row["Project_Acronym"].upper()
             tier = _canonical_tier(row["Tier"])
-            alert_email = row["Alert_Email"] or os.getenv("DD_ALERT_EMAIL", "")
+            alert_email = row["Alert_Email"]
             slack_channel = row["Slack_Channel"]
             resources = [r.strip() for r in row["Monitored_Resources"].split(",")]
             notification = _make_notification(alert_email, slack_channel)
@@ -326,7 +325,7 @@ def setSynthetics(input_url):
             tier = _canonical_tier(row["Tier"])
             endpoint_name = row["Endpoint_Name"]
             monitor_url = row["URL"]
-            alert_email = row["Alert_Email"] or os.getenv("DD_ALERT_EMAIL", "")
+            alert_email = row["Alert_Email"]
             slack_channel = row["Slack_Channel"]
             notification = _make_notification(alert_email, slack_channel)
             label = "{} {} {}".format(project, tier, endpoint_name)
