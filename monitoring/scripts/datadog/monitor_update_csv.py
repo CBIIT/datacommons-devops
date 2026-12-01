@@ -14,6 +14,13 @@ Required environment variables:
   DD_PRIVATE_LOCATION_ID  Private synthetics location ID (e.g. pl:name:abc123)
   DD_SITE                 Optional — DataDog site, defaults to datadoghq.com
 
+CSV column "Alert_Email" — email addresses notified by the row's monitors,
+alongside its Slack_Channel. Separate several addresses with ";" (no comma,
+so the field needs no quoting), e.g.
+  ctostpms@nih.gov;nci-fnl-datacommons-devops@nih.gov
+When blank, DD_ALERT_EMAIL is used instead. Each address appears once in
+the message even if it is listed twice.
+
 DataDog Slack notifications use @slack-<workspace>-<channel> syntax. The
 Slack_Channel values in the CSV are channel IDs; these must match a channel
 name configured in the DataDog Slack integration. Update the slack_channel
@@ -60,6 +67,7 @@ import csv
 import codecs
 import contextlib
 import datetime
+import re
 
 import requests
 
@@ -143,8 +151,15 @@ def _make_notification(alert_email, slack_channel):
     # DataDog email: "@<address>". There is no "@email:" prefix; with one,
     # Datadog reads "@email" as the handle and prints ":<address>" as text
     # (and the email is not delivered).
-    if alert_email:
-        parts.append("@{}".format(alert_email.strip().lstrip("@")))
+    # Alert_Email may list several addresses separated by ";" (or "," / spaces).
+    # An address already added (case-insensitive) is skipped, so each one is
+    # notified once.
+    seen = set()
+    for address in re.split(r"[,;\s]+", alert_email or ""):
+        address = address.strip().lstrip("@")
+        if address and address.lower() not in seen:
+            seen.add(address.lower())
+            parts.append("@{}".format(address))
     # DataDog Slack: @slack-<workspace>-<channel-name>
     # The CSV stores channel IDs; update accordingly once your DD Slack
     # integration is configured with matching channel names.
