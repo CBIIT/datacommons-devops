@@ -5,8 +5,28 @@ Shared DataDog API helpers used by all monitor/synthetic modules.
 
 import os
 import json
+import time
 
 import requests
+
+
+# Waits before each retry of a request that got an HTTP 5xx response.
+RETRY_DELAYS = (1, 2, 4, 8, 16)
+
+
+def _request_with_retry(method, url, **kwargs):
+    """
+    requests.request(), retried up to len(RETRY_DELAYS) times while Datadog
+    answers with HTTP 5xx. 4xx and other responses are returned at once.
+    The last response is returned either way, so the caller's
+    raise_for_status() still fails the run if every attempt failed.
+    """
+    for delay in RETRY_DELAYS:
+        response = requests.request(method, url, **kwargs)
+        if response.status_code < 500:
+            return response
+        time.sleep(delay)
+    return requests.request(method, url, **kwargs)
 
 
 def dd_site():
@@ -218,7 +238,8 @@ def find_synthetic_test(name):
     exactly matches *name*, or None if not found.
     """
     try:
-        response = requests.get(
+        response = _request_with_retry(
+            "GET",
             "{}/api/v1/synthetics/tests".format(dd_api_base()),
             headers=headers(),
         )
@@ -244,7 +265,8 @@ def upsert_synthetic_test(public_id, test_type, payload):
     if public_id:
         # DataDog update endpoint: PUT /api/v1/synthetics/tests/{public_id}
         try:
-            response = requests.put(
+            response = _request_with_retry(
+                "PUT",
                 "{}/{}".format(base, public_id),
                 headers=h,
                 data=json.dumps(payload),
@@ -257,7 +279,8 @@ def upsert_synthetic_test(public_id, test_type, payload):
         # DataDog create endpoint: POST /api/v1/synthetics/tests/api  (or /browser)
         endpoint = "{}/{}".format(base, test_type)
         try:
-            response = requests.post(
+            response = _request_with_retry(
+                "POST",
                 endpoint,
                 headers=h,
                 data=json.dumps(payload),
