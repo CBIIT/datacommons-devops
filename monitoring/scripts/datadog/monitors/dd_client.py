@@ -102,12 +102,12 @@ STRATEGY_PILOT = {
         "team": "devops",
         "services": {
             "portal": "cbio-site",
-            "api cancer types (mysql)": "cbio-backend",
-            "api public virtual studies (documentdb)": "cbio-session",
+            "api cancer types": "cbio-backend",
+            "api public virtual studies": "cbio-session",
         },
         "api_checks": {
-            "api cancer types (mysql)": ["json_content_type", "response_time"],
-            "api public virtual studies (documentdb)": [
+            "api cancer types": ["json_content_type", "response_time"],
+            "api public virtual studies": [
                 "json_content_type",
                 "empty_json_array",
                 "response_time",
@@ -195,7 +195,7 @@ def synthetic_test_name(project, tier, journey):
     sync, so changing this creates new tests: delete the old ones first.
 
     Pilot projects use '<App> - <journey> (<env>)', e.g.
-    'cBioPortal - API Cancer Types (MySQL) (prod)'. The environment is
+    'cBioPortal - API Cancer Types (prod)'. The environment is
     appended so the four tiers stay unique. Everyone else keeps
     '<PROJECT> <Tier> <journey> Monitor'.
     """

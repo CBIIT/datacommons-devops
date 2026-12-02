@@ -100,7 +100,7 @@ $http.post('https://populationsciences-stage.datacommons.cancer.gov/v1/graphql/'
   }
 );",,C07E28M8R7T,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Portal,https://cbioportal.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Pediatric Cancer Studies,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,https://cbioportal-api.ccdi.cancer.gov/api/studies?projection=DETAILED
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Cancer Types (MySQL),https://cbioportal-api.ccdi.cancer.gov,"var assert = require('assert');
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Cancer Types,https://cbioportal-api.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
 
@@ -121,9 +121,9 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
 
   }
 );",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,cancerTypeId,"""error""|""message""|<html"
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Public Virtual Studies (DocumentDB),https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,,"""error""|""message""|<html",
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Public Virtual Studies,https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,,"""error""|""message""|<html",
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Portal,https://cbioportal-dev.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Pediatric Cancer Studies,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DETAILED
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Cancer Types (MySQL),https://cbioportal-api-dev.ccdi.cancer.gov,"var assert = require('assert');
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Cancer Types,https://cbioportal-api-dev.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
 
@@ -143,9 +143,9 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
   }
 );",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,cancerTypeId,"""error""|""message""|<html"
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Public Virtual Studies (DocumentDB),https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,"""error""|""message""|<html",
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Public Virtual Studies,https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,"""error""|""message""|<html",
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Portal,https://cbioportal-qa.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Pediatric Cancer Studies,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETAILED
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Cancer Types (MySQL),https://cbioportal-api-qa.ccdi.cancer.gov,"var assert = require('assert');
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Cancer Types,https://cbioportal-api-qa.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
 
@@ -166,9 +166,9 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
 
   }
 );",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,cancerTypeId,"""error""|""message""|<html"
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Public Virtual Studies (DocumentDB),https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,"""error""|""message""|<html",
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Public Virtual Studies,https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,"""error""|""message""|<html",
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Portal,https://cbioportal-stage.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Pediatric Cancer Studies,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=DETAILED
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Cancer Types (MySQL),https://cbioportal-api-stage.ccdi.cancer.gov,"var assert = require('assert');
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Cancer Types,https://cbioportal-api-stage.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
 
@@ -189,7 +189,7 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
 
   }
 );",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,cancerTypeId,"""error""|""message""|<html"
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Public Virtual Studies (DocumentDB),https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,"""error""|""message""|<html",
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Public Virtual Studies,https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,"""error""|""message""|<html",
 Cancer Data Aggregator,CDA,CRDC,Prod,API,https://cda.datacommons.cancer.gov/,"var assert = require('assert');
 
 $http.get('https://cda.datacommons.cancer.gov/columns/',
