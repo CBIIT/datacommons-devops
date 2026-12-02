@@ -438,6 +438,103 @@ def _refresh_step():
     }
 
 
+def _element_present_step(name, xpath):
+    """Critical step: an element matching `xpath` must be in the page within 60 s."""
+    return {
+        "name": name,
+        "type": "assertElementPresent",
+        "timeout": 60,
+        "isCritical": True,
+        "params": {
+            "element": {
+                "userLocator": {
+                    "failTestOnCannotLocate": True,
+                    "values": [{"type": "xpath", "value": xpath}],
+                },
+            },
+        },
+    }
+
+
+def _click_step(name, xpath, timeout=30):
+    """Critical step: click the element matching `xpath`."""
+    return {
+        "name": name,
+        "type": "click",
+        "timeout": timeout,
+        "isCritical": True,
+        "params": {
+            "element": {
+                "userLocator": {
+                    "failTestOnCannotLocate": True,
+                    "values": [{"type": "xpath", "value": xpath}],
+                },
+            },
+        },
+    }
+
+
+def _study_journey_steps(api, project):
+    """
+    Multistep cBioPortal journey (strategy L1 work item 5): home page -> select
+    a study -> open its summary page, with a check after every action. Built
+    only for pilot projects when the CSV row has a Journey_Study.
+
+      Journey_Study  name of the study to open, exactly as the home page shows it
+      Journey_Chart  title of a summary-page chart that must be drawn
+
+    The chart check matters most: when a study-page API call fails, cBioPortal
+    shows no error text. The page stays blank, or keeps its title and counts
+    and leaves the charts empty.
+    """
+    study = (api.get("journey_study") or "").strip()
+    chart = (api.get("journey_chart") or "").strip()
+    if not study or not dd_client.pilot_config(project):
+        return []
+
+    study_text = "text()[normalize-space()={}]".format(_xpath_string_literal(study))
+    explore_button = (
+        "//a[contains(normalize-space(), 'Explore Selected Studies')]"
+        "[not(contains(@class, 'disabled'))]"
+    )
+
+    # The warning popup covers the page, so it must be closed before clicking.
+    # Not critical: if the popup is ever removed, the journey still works.
+    close_popup = _click_step(
+        "Close warning popup", "//button[normalize-space()='Continue']", timeout=15
+    )
+    close_popup["allowFailure"] = True
+    close_popup["isCritical"] = False
+
+    steps = [
+        close_popup,
+        _click_step("Select study", "(//*[{}])[1]".format(study_text)),
+        _element_present_step("Study is selected", explore_button),
+        _click_step("Open study summary", explore_button),
+        _element_present_step(
+            "Study page shows study name",
+            "//*[@data-test='study-view-header']//*[{}]".format(study_text),
+        ),
+        _element_present_step(
+            "Study has samples",
+            "//*[@data-test='selected-samples']"
+            "[normalize-space()!='' and normalize-space()!='0']",
+        ),
+    ]
+    if chart:
+        steps.append(
+            _element_present_step(
+                "Chart is drawn: {}".format(chart),
+                "(//*[starts-with(@data-test, 'chart-container-')]"
+                "[.//*[text()[normalize-space()={}]]]"
+                "//*[local-name()='svg']//*[local-name()='path'])[1]".format(
+                    _xpath_string_literal(chart)
+                ),
+            )
+        )
+    return steps
+
+
 def _success_and_error_steps(api, project):
     """
     Optional "the page really loaded its data" checks from the CSV, appended
@@ -521,6 +618,9 @@ def _success_and_error_steps(api, project):
                 },
             }
         )
+
+    # Home page checks come first, then the journey, then the error texts.
+    steps.extend(_study_journey_steps(api, project))
 
     for text in dd_client.split_texts(error_text):
         steps.append(

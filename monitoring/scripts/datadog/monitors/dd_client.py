@@ -102,6 +102,7 @@ STRATEGY_PILOT = {
         "team": "devops",
         "services": {
             "portal": "cbio-site",
+            "study summary": "cbio-site",
             "api cancer types": "cbio-backend",
             "api public virtual studies": "cbio-session",
         },
@@ -300,6 +301,8 @@ def is_pilot_api_row(project, api):
     if not pilot_config(project):
         return False
     if api.get("browser_query") or api.get("text") or api.get("api_check_url"):
+        return False
+    if api.get("journey_study"):
         return False
     return bool(split_texts(api.get("success_element")) or split_texts(api.get("error_text")))
 

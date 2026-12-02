@@ -1,4 +1,4 @@
-Project_Name,Project_Acronym,Program,Tier,Endpoint_Name,URL,Endpoint_Query,Validation_Text,Slack_Channel,Alert_Email,Monitored_Resources,Browser_Query,Downtime_Start,Downtime_End,Downtime_TZ,Downtime_Days,Location,Success_Element,Error_Text,Api_Check_URL
+Project_Name,Project_Acronym,Program,Tier,Endpoint_Name,URL,Endpoint_Query,Validation_Text,Slack_Channel,Alert_Email,Monitored_Resources,Browser_Query,Downtime_Start,Downtime_End,Downtime_TZ,Downtime_Days,Location,Success_Element,Error_Text,Api_Check_URL,Journey_Study,Journey_Chart
 Population Sciences Data Commons,Popsci,CRDC,prod,Portal,https://populationsciences.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-prod-popsci,,,,,,,,Public
 Population Sciences Data Commons,Popsci,CRDC,prod,API-OS,https://populationsciences.datacommons.cancer.gov/v1/public-graphql/,"var assert = require('assert');
 
@@ -123,6 +123,7 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
 );",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,cancerTypeId,"""error""|""message""|<html"
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Public Virtual Studies,https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,,"""error""|""message""|<html",
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Portal,https://cbioportal-dev.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Pediatric Cancer Studies,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DETAILED
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Pediatric Cancer Studies,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,,NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Sex at Birth
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Cancer Types,https://cbioportal-api-dev.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',

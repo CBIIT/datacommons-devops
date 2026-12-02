@@ -337,6 +337,9 @@ def setSynthetics(input_url):
                 "success_element": row.get("Success_Element") or "",
                 "error_text": row.get("Error_Text") or "",
                 "api_check_url": row.get("Api_Check_URL") or "",
+                # Optional multistep journey (pilot projects only).
+                "journey_study": row.get("Journey_Study") or "",
+                "journey_chart": row.get("Journey_Chart") or "",
             }
 
             monitor_id = None
@@ -346,7 +349,12 @@ def setSynthetics(input_url):
                 # instead leave Endpoint_Query blank and list their checks
                 # in the CSV text columns (a plain GET of the URL).
                 monitor_id = set_api_multistep_monitor.setmonitor(project, tier, api, notification)
-            elif api["browser_query"] or api["text"] or api["api_check_url"]:
+            elif (
+                api["browser_query"]
+                or api["text"]
+                or api["api_check_url"]
+                or (api["journey_study"] and dd_client.pilot_config(project))
+            ):
                 # NR Scripted Browser, or Validation_Text with no script at
                 # all (assume the page may be JS-rendered, so a raw HTTP
                 # body-contains check can't be trusted) → DD browser test
