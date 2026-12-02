@@ -195,10 +195,14 @@ def setmonitor(project, tier, api, notification):
     script = api["query"]
     method, parsed_url = _parse_request(script)
     if method is None:
-        print(
-            "WARNING: {}: no $http.get/post/put/delete(...) call found in "
-            "Endpoint_Query; defaulting to GET {}.".format(monitor_name, api["url"])
-        )
+        # A blank Endpoint_Query is expected for pilot rows whose checks come
+        # from the CSV text columns (dd_client.is_pilot_api_row); only warn
+        # when a script was given but could not be parsed.
+        if script.strip():
+            print(
+                "WARNING: {}: no $http.get/post/put/delete(...) call found in "
+                "Endpoint_Query; defaulting to GET {}.".format(monitor_name, api["url"])
+            )
         method = "GET"
     request = {
         "method": method,

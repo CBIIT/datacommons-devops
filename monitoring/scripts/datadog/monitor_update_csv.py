@@ -63,6 +63,7 @@ import datetime
 
 import requests
 
+from monitors import dd_client
 from monitors.synthetics import (
     set_api_http_monitor,
     set_api_multistep_monitor,
@@ -335,14 +336,17 @@ def setSynthetics(input_url):
                 # with .get() so a CSV without these columns still works.
                 "success_element": row.get("Success_Element") or "",
                 "error_text": row.get("Error_Text") or "",
+                "api_check_url": row.get("Api_Check_URL") or "",
             }
 
             monitor_id = None
 
-            if api["query"]:
-                # NR Scripted API → DD multi-step API test
+            if api["query"] or dd_client.is_pilot_api_row(project, api):
+                # NR Scripted API → DD multi-step API test. Pilot rows may
+                # instead leave Endpoint_Query blank and list their checks
+                # in the CSV text columns (a plain GET of the URL).
                 monitor_id = set_api_multistep_monitor.setmonitor(project, tier, api, notification)
-            elif api["browser_query"] or api["text"]:
+            elif api["browser_query"] or api["text"] or api["api_check_url"]:
                 # NR Scripted Browser, or Validation_Text with no script at
                 # all (assume the page may be JS-rendered, so a raw HTTP
                 # body-contains check can't be trusted) → DD browser test

@@ -449,8 +449,11 @@ def _success_and_error_steps(api, project):
       Success_Element  plain text that only shows when the page loaded its
                        data from the backend (e.g. a name built from an API
                        response). An element whose own text is exactly this
-                       must be present within 30 s. The XPath is built here,
+                       must be present within 60 s. The XPath is built here,
                        so the CSV holds text only.
+      Api_Check_URL    URL of the API call the page's data comes from. An
+                       HTTP step GETs it and requires status 200, a JSON
+                       Content-Type and a non-empty JSON array body.
       Error_Text       text the app shows when a backend call fails. The
                        page must not contain it. Several texts can be given,
                        separated by "|"; each becomes its own step.
@@ -460,6 +463,7 @@ def _success_and_error_steps(api, project):
 
     steps = []
     success_text = (api.get("success_element") or "").strip()
+    api_check_url = (api.get("api_check_url") or "").strip()
     error_text = (api.get("error_text") or "").strip()
 
     if success_text:
@@ -470,7 +474,7 @@ def _success_and_error_steps(api, project):
             {
                 "name": "Success element present",
                 "type": "assertElementPresent",
-                "timeout": 30,
+                "timeout": 60,
                 "isCritical": True,
                 "params": {
                     "element": {
@@ -478,6 +482,41 @@ def _success_and_error_steps(api, project):
                             "failTestOnCannotLocate": True,
                             "values": [{"type": "xpath", "value": success_xpath}],
                         },
+                    },
+                },
+            }
+        )
+
+    if api_check_url:
+        steps.append(
+            {
+                "name": "API returns data",
+                "type": "runApiTest",
+                "isCritical": True,
+                "params": {
+                    "request": {
+                        "subtype": "http",
+                        "config": {
+                            "request": {"method": "GET", "url": api_check_url},
+                            "assertions": [
+                                {"type": "statusCode", "operator": "is", "target": 200},
+                                {
+                                    "type": "header",
+                                    "property": "content-type",
+                                    "operator": "contains",
+                                    "target": "application/json",
+                                },
+                                # A JSON array ...
+                                {"type": "body", "operator": "matches", "target": r"^\s*\["},
+                                # ... that is not empty.
+                                {
+                                    "type": "body",
+                                    "operator": "doesNotMatch",
+                                    "target": r"^\s*\[\s*\]\s*$",
+                                },
+                            ],
+                        },
+                        "options": {},
                     },
                 },
             }
@@ -536,8 +575,14 @@ def setmonitor(project, tier, api, notification):
     # A reload runs first for every browser monitor, including the URL-only
     # fallbacks below -- see _refresh_step for the reasoning. Non-critical.
     steps = [_refresh_step()]
+    pilot_steps = _success_and_error_steps(api, project)
 
-    if parsed is None:
+    if parsed is None and pilot_steps:
+        # Pilot row whose checks all come from Success_Element /
+        # Api_Check_URL / Error_Text (added below) -- not a URL-only test.
+        pass
+
+    elif parsed is None:
 
         print(
 
@@ -741,7 +786,7 @@ def setmonitor(project, tier, api, notification):
 
 
 
-    steps.extend(_success_and_error_steps(api, project))
+    steps.extend(pilot_steps)
 
     payload = {
 

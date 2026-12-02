@@ -98,16 +98,20 @@ def synthetics_location(location= "private"):
 STRATEGY_PILOT = {
     "cbioportal": {
         "app": "cbioportal",
+        "display_name": "cBioPortal",
         "team": "devops",
         "services": {
             "portal": "cbio-site",
-            "content": "cbio-frontend",
-            "about": "cbio-about",
-            "api": "cbio-backend",
+            "api cancer types (mysql)": "cbio-backend",
+            "api public virtual studies (documentdb)": "cbio-session",
         },
         "api_checks": {
-            "api": ["json_content_type", "response_time"],
-            "about": ["json_content_type", "version_number"],
+            "api cancer types (mysql)": ["json_content_type", "response_time"],
+            "api public virtual studies (documentdb)": [
+                "json_content_type",
+                "empty_json_array",
+                "response_time",
+            ],
         },
     },
 }
@@ -190,15 +194,16 @@ def synthetic_test_name(project, tier, journey):
     Datadog name of a synthetic test. Tests are matched by exact name on every
     sync, so changing this creates new tests: delete the old ones first.
 
-    Pilot projects use the strategy's '<app> – <journey>' format, with the
-    environment appended so the four tiers stay unique:
-    'cbioportal – API (prod)'. Everyone else keeps
+    Pilot projects use '<App> - <journey> (<env>)', e.g.
+    'cBioPortal - API Cancer Types (MySQL) (prod)'. The environment is
+    appended so the four tiers stay unique. Everyone else keeps
     '<PROJECT> <Tier> <journey> Monitor'.
     """
     config = pilot_config(project)
     if not config:
         return "{} {} {} Monitor".format(project, tier, journey)
-    return "{} – {} ({})".format(config["app"], journey, tier.lower())
+    app = config.get("display_name") or config["app"]
+    return "{} - {} ({})".format(app, journey, tier.lower())
 
 
 def synthetic_tags(project, tier, endpoint_name):
@@ -239,6 +244,9 @@ def pilot_api_assertions(project, endpoint_name):
                          working degradation)
       version_number     $.version looks like a version number, e.g.
                          1.4.0.2 (liveness only -- never proof of DB health)
+      empty_json_array   body is exactly [] (cBio public_virtual_studies has
+                         no public virtual studies yet; change this check
+                         once some are published)
 
     Success/error text checks come from the CSV (see pilot_text_assertions).
     """
@@ -253,6 +261,11 @@ def pilot_api_assertions(project, endpoint_name):
             "property": "content-type",
             "operator": "contains",
             "target": "application/json",
+        },
+        "empty_json_array": {
+            "type": "body",
+            "operator": "is",
+            "target": "[]",
         },
         "response_time": {
             "type": "responseTime",
@@ -275,6 +288,20 @@ def pilot_api_assertions(project, endpoint_name):
 def split_texts(value):
     """A CSV text cell split on "|" into its non-blank, trimmed texts."""
     return [t.strip() for t in (value or "").split("|") if t.strip()]
+
+
+def is_pilot_api_row(project, api):
+    """
+    True for a pilot-project CSV row that should become an API test even
+    though it has no Endpoint_Query script: no browser columns are set, and
+    its checks come only from Success_Element / Error_Text plus api_checks.
+    The request is a plain GET of the row's URL.
+    """
+    if not pilot_config(project):
+        return False
+    if api.get("browser_query") or api.get("text") or api.get("api_check_url"):
+        return False
+    return bool(split_texts(api.get("success_element")) or split_texts(api.get("error_text")))
 
 
 def pilot_text_assertions(project, api):
