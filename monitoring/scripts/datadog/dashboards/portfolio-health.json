@@ -1,0 +1,606 @@
+{
+  "title": "Portfolio health",
+  "description": "Which production applications are affected: monitor status, user journeys, objectives and error budget, with links to the application investigation. Defaults to env prod.",
+  "layout_type": "ordered",
+  "reflow_type": "fixed",
+  "notify_list": [],
+  "template_variables": [
+    {
+      "name": "application",
+      "prefix": "project",
+      "available_values": [],
+      "defaults": [
+        "*"
+      ]
+    },
+    {
+      "name": "env",
+      "prefix": "tier",
+      "available_values": [],
+      "defaults": [
+        "prod"
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "definition": {
+        "type": "note",
+        "content": "**Which production applications are affected right now?** One row per application wherever the data allows. Click a row to open the application investigation with the same application, environment and time range. An application with no tagged tests or resources does not appear here: check [Monitoring coverage](/dashboard/REPLACE_COVERAGE_DASHBOARD_ID?tpl_var_env=$env.value) for blind spots. [Application investigation](/dashboard/REPLACE_APP_DASHBOARD_ID?tpl_var_env=$env.value) opens without an application selected.",
+        "background_color": "gray",
+        "font_size": "14",
+        "text_align": "left",
+        "vertical_align": "center",
+        "show_tick": false,
+        "tick_pos": "50%",
+        "tick_edge": "left",
+        "has_padding": true
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 12,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Needs attention now",
+        "background_color": "vivid_blue",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Applications with tests reporting",
+              "title_size": "16",
+              "title_align": "left",
+              "autoscale": true,
+              "precision": 0,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:synthetics.test_runs{$application,$env} by {project}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "count_not_null(q)"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Applications with failing tests",
+              "title_size": "16",
+              "title_align": "left",
+              "autoscale": true,
+              "precision": 0,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:synthetics.test_runs{$application,$env,status:failure} by {project}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "default_zero(count_nonzero(q))"
+                    }
+                  ],
+                  "conditional_formats": [
+                    {
+                      "comparator": ">",
+                      "value": 0,
+                      "palette": "white_on_red"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 3,
+              "y": 0,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Monitor groups by status",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "(tag:$application OR scope:$application OR group:$application) (tag:$env OR scope:$env OR group:$env)",
+              "summary_type": "groups",
+              "display_format": "counts",
+              "color_preference": "background",
+              "hide_zero_counts": false,
+              "show_last_triggered": false,
+              "show_priority": false,
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Alerting or no data (monitor groups)",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "(tag:$application OR scope:$application OR group:$application) (tag:$env OR scope:$env OR group:$env) group_status:(alert OR \"no data\")",
+              "summary_type": "groups",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": true,
+              "show_priority": true,
+              "sort": "triggered,desc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 8,
+              "height": 5
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Warnings (monitor groups)",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "(tag:$application OR scope:$application OR group:$application) (tag:$env OR scope:$env OR group:$env) group_status:warn",
+              "summary_type": "groups",
+              "display_format": "list",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": false,
+              "show_priority": true,
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 8,
+              "y": 2,
+              "width": 4,
+              "height": 5
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 12,
+        "height": 8
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "User journeys",
+        "background_color": "vivid_blue",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "query_table",
+              "title": "Test results by application",
+              "title_size": "16",
+              "title_align": "left",
+              "has_search_bar": "auto",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "runs",
+                      "query": "sum:synthetics.test_runs{$application,$env} by {project}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "ok",
+                      "query": "sum:synthetics.test_runs{$application,$env,status:success} by {project}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "runs",
+                      "alias": "Test runs"
+                    },
+                    {
+                      "formula": "runs - default_zero(ok)",
+                      "alias": "Failed",
+                      "conditional_formats": [
+                        {
+                          "comparator": ">",
+                          "value": 0,
+                          "palette": "white_on_red"
+                        }
+                      ]
+                    },
+                    {
+                      "formula": "default_zero(ok) / runs * 100",
+                      "alias": "Success %",
+                      "number_format": {
+                        "unit": {
+                          "type": "canonical_unit",
+                          "unit_name": "percent"
+                        }
+                      }
+                    }
+                  ],
+                  "sort": {
+                    "count": 100,
+                    "order_by": [
+                      {
+                        "type": "formula",
+                        "index": 1,
+                        "order": "desc"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "custom_links": [
+                {
+                  "label": "Open application investigation",
+                  "link": "/dashboard/REPLACE_APP_DASHBOARD_ID?tpl_var_application={{project.value}}&tpl_var_env={{$env.value}}&from_ts={{timestamp_start}}&to_ts={{timestamp_end}}&live=true"
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 8,
+              "height": 4
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Failed test runs by application",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:synthetics.test_runs{$application,$env,status:failure} by {project}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "alias": "Failed runs"
+                    }
+                  ],
+                  "display_type": "bars",
+                  "style": {
+                    "palette": "warm",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              },
+              "custom_links": [
+                {
+                  "label": "Open application investigation",
+                  "link": "/dashboard/REPLACE_APP_DASHBOARD_ID?tpl_var_application={{project.value}}&tpl_var_env={{$env.value}}&from_ts={{timestamp_start}}&to_ts={{timestamp_end}}&live=true"
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 4
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Synthetic tests alerting or without data",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "type:synthetics (tag:$application OR scope:$application) (tag:$env OR scope:$env) status:(Alert OR \"No Data\")",
+              "summary_type": "monitors",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": true,
+              "show_priority": false,
+              "sort": "triggered,desc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 0,
+              "y": 4,
+              "width": 12,
+              "height": 3
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 10,
+        "width": 12,
+        "height": 8
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Reliability objectives",
+        "background_color": "vivid_blue",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "slo_list",
+              "title": "Availability and latency objectives, lowest status first",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "request_type": "slo_list",
+                  "query": {
+                    "query_string": "$application $env",
+                    "limit": 100,
+                    "sort": [
+                      {
+                        "column": "status.sli",
+                        "order": "asc"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 8,
+              "height": 5
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "SLO and burn-rate alerts",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "type:slo (tag:$application OR scope:$application) (tag:$env OR scope:$env)",
+              "summary_type": "monitors",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": false,
+              "show_priority": false,
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 5
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 18,
+        "width": 12,
+        "height": 6
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Application overview",
+        "background_color": "vivid_purple",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "query_table",
+              "title": "Traffic, errors, capacity and tests by application",
+              "title_size": "16",
+              "title_align": "left",
+              "has_search_bar": "auto",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "req",
+                      "query": "sum:aws.applicationelb.request_count{$application,$env} by {project}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "e5",
+                      "query": "sum:aws.applicationelb.httpcode_target_5xx{$application,$env} by {project}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "bad",
+                      "query": "max:aws.applicationelb.un_healthy_host_count{$application,$env} by {project}",
+                      "aggregator": "max"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "des",
+                      "query": "sum:aws.ecs.service.desired{$application,$env} by {project}",
+                      "aggregator": "last"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "run",
+                      "query": "sum:aws.ecs.service.running{$application,$env} by {project}",
+                      "aggregator": "last"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "syn",
+                      "query": "sum:synthetics.test_runs{$application,$env} by {project}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "syn_ok",
+                      "query": "sum:synthetics.test_runs{$application,$env,status:success} by {project}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "req",
+                      "alias": "Requests"
+                    },
+                    {
+                      "formula": "default_zero(e5) / req * 100",
+                      "alias": "Target 5xx %",
+                      "number_format": {
+                        "unit": {
+                          "type": "canonical_unit",
+                          "unit_name": "percent"
+                        }
+                      }
+                    },
+                    {
+                      "formula": "bad",
+                      "alias": "Unhealthy targets (peak)",
+                      "conditional_formats": [
+                        {
+                          "comparator": ">",
+                          "value": 0,
+                          "palette": "white_on_red"
+                        }
+                      ]
+                    },
+                    {
+                      "formula": "des - run",
+                      "alias": "Tasks short of desired",
+                      "conditional_formats": [
+                        {
+                          "comparator": ">",
+                          "value": 0,
+                          "palette": "white_on_red"
+                        }
+                      ]
+                    },
+                    {
+                      "formula": "syn",
+                      "alias": "Synthetic runs"
+                    },
+                    {
+                      "formula": "syn - default_zero(syn_ok)",
+                      "alias": "Synthetic failed",
+                      "conditional_formats": [
+                        {
+                          "comparator": ">",
+                          "value": 0,
+                          "palette": "white_on_red"
+                        }
+                      ]
+                    }
+                  ],
+                  "sort": {
+                    "count": 100,
+                    "order_by": [
+                      {
+                        "type": "group",
+                        "name": "project",
+                        "order": "asc"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "custom_links": [
+                {
+                  "label": "Open application investigation",
+                  "link": "/dashboard/REPLACE_APP_DASHBOARD_ID?tpl_var_application={{project.value}}&tpl_var_env={{$env.value}}&from_ts={{timestamp_start}}&to_ts={{timestamp_end}}&live=true"
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 5
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 12,
+        "height": 6
+      }
+    }
+  ]
+}
