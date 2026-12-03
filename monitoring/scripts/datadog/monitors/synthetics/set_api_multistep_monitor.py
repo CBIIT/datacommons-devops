@@ -226,7 +226,7 @@ def setmonitor(project, tier, api, notification):
     if js_assertion:
         assertions.append(js_assertion)
     # Pilot projects only: Content-Type / response-time / version checks from
-    # the strategy's API checklist, plus the CSV's Success_Element /
+    # the strategy's API checklist, plus the CSV's Validation_Text /
     # Error_Text body checks. Empty for everyone else.
     assertions.extend(dd_client.pilot_api_assertions(project, api["name"]))
     assertions.extend(dd_client.pilot_text_assertions(project, api))

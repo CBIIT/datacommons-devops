@@ -129,12 +129,17 @@ Runs every 10 min (prod) or 30 min (other tiers).
 
 
 import re
+from urllib.parse import urlparse
 
 
 
 from monitors import dd_client
 
 from monitors.synthetics.script_parsing import extract_balanced_braces
+from monitors.synthetics.set_api_multistep_monitor import (
+    _parse_request,
+    _parse_status_code,
+)
 
 
 
@@ -535,22 +540,111 @@ def _study_journey_steps(api, project):
     return steps
 
 
+def page_api_script(project, api):
+    """
+    The row's Endpoint_Query script if it checks the API behind a web page,
+    else "". Pilot projects only.
+
+    A script that calls the same host as the row's URL is the endpoint under
+    test and stays an API test. A script that calls a different host (Portal
+    page -> API host) is an extra check for the page's browser test.
+    """
+    script = api.get("query") or ""
+    if not dd_client.pilot_config(project):
+        return ""
+    _, url = _parse_request(script)
+    if not url or urlparse(url).hostname == urlparse(api["url"]).hostname:
+        return ""
+    return script
+
+
+# Checks understood in a page API script, and the Datadog assertions each one
+# becomes. Values (header name, expected text) are captured from the script.
+_ASSERT_START_RE = re.compile(r"\bassert\.\w+\(")
+_PAGE_API_CHECKS = [
+    # The expected code is read by _parse_status_code.
+    (re.compile(r"assert\.equal\(\s*response\.statusCode\s*,\s*\d+"), lambda m: []),
+    (
+        re.compile(
+            r"assert\.ok\(\s*response\.headers\[\s*'([^']+)'\s*\]"
+            r"\.includes\(\s*'([^']+)'\s*\)\s*[,)]"
+        ),
+        lambda m: [
+            {
+                "type": "header",
+                "property": m.group(1),
+                "operator": "contains",
+                "target": m.group(2),
+            }
+        ],
+    ),
+    (
+        re.compile(r"assert\.ok\(\s*Array\.isArray\(\s*body\s*\)\s*[,)]"),
+        lambda m: [{"type": "body", "operator": "matches", "target": r"^\s*\["}],
+    ),
+    (
+        re.compile(r"assert\.ok\(\s*body\.length\s*>\s*0\s*[,)]"),
+        lambda m: [
+            {"type": "body", "operator": "doesNotMatch", "target": r"^\s*\[\s*\]\s*$"}
+        ],
+    ),
+]
+
+
+def _page_api_step(script):
+    """Build the browser test's HTTP step from a page API script."""
+    method, url = _parse_request(script)
+    assertions = [
+        {"type": "statusCode", "operator": "is", "target": _parse_status_code(script)}
+    ]
+    for start in _ASSERT_START_RE.finditer(script):
+        for pattern, build in _PAGE_API_CHECKS:
+            match = pattern.match(script, start.start())
+            if match:
+                assertions.extend(build(match))
+                break
+        else:
+            print(
+                "WARNING: {}: this Endpoint_Query check is not supported in a "
+                "browser test and was skipped: {}".format(
+                    url, script[start.start() : start.start() + 80]
+                )
+            )
+
+    return {
+        "name": "API returns data",
+        "type": "runApiTest",
+        "isCritical": True,
+        "params": {
+            "request": {
+                "subtype": "http",
+                "config": {
+                    "request": {"method": method, "url": url},
+                    "assertions": assertions,
+                },
+                "options": {},
+            },
+        },
+    }
+
+
 def _success_and_error_steps(api, project):
     """
     Optional "the page really loaded its data" checks from the CSV, appended
     after the main assertion. Blank cells add nothing, so rows without them
     are built exactly as before. Only applied to strategy pilot projects
-    (dd_client.STRATEGY_PILOT, i.e. cBio), in every tier; other projects
-    ignore these columns.
+    (dd_client.STRATEGY_PILOT, i.e. cBio), in every tier. Other projects
+    ignore the new columns and use Validation_Text as described at the top
+    of this file (Mode A / Mode B).
 
-      Success_Element  plain text that only shows when the page loaded its
+      Validation_Text  plain text that only shows when the page loaded its
                        data from the backend (e.g. a name built from an API
                        response). An element whose own text is exactly this
                        must be present within 60 s. The XPath is built here,
                        so the CSV holds text only.
-      Api_Check_URL    URL of the API call the page's data comes from. An
-                       HTTP step GETs it and requires status 200, a JSON
-                       Content-Type and a non-empty JSON array body.
+      Endpoint_Query   $http script for the API call the page's data comes
+                       from (see page_api_script). It becomes an HTTP step;
+                       the URL and every check are read from the script.
       Error_Text       text the app shows when a backend call fails. The
                        page must not contain it. Several texts can be given,
                        separated by "|"; each becomes its own step.
@@ -559,8 +653,8 @@ def _success_and_error_steps(api, project):
         return []
 
     steps = []
-    success_text = (api.get("success_element") or "").strip()
-    api_check_url = (api.get("api_check_url") or "").strip()
+    success_text = (api.get("text") or "").strip()
+    api_check_script = (api.get("api_check_script") or "").strip()
     error_text = (api.get("error_text") or "").strip()
 
     if success_text:
@@ -584,40 +678,8 @@ def _success_and_error_steps(api, project):
             }
         )
 
-    if api_check_url:
-        steps.append(
-            {
-                "name": "API returns data",
-                "type": "runApiTest",
-                "isCritical": True,
-                "params": {
-                    "request": {
-                        "subtype": "http",
-                        "config": {
-                            "request": {"method": "GET", "url": api_check_url},
-                            "assertions": [
-                                {"type": "statusCode", "operator": "is", "target": 200},
-                                {
-                                    "type": "header",
-                                    "property": "content-type",
-                                    "operator": "contains",
-                                    "target": "application/json",
-                                },
-                                # A JSON array ...
-                                {"type": "body", "operator": "matches", "target": r"^\s*\["},
-                                # ... that is not empty.
-                                {
-                                    "type": "body",
-                                    "operator": "doesNotMatch",
-                                    "target": r"^\s*\[\s*\]\s*$",
-                                },
-                            ],
-                        },
-                        "options": {},
-                    },
-                },
-            }
-        )
+    if api_check_script:
+        steps.append(_page_api_step(api_check_script))
 
     # Home page checks come first, then the journey, then the error texts.
     steps.extend(_study_journey_steps(api, project))
@@ -648,7 +710,11 @@ def setmonitor(project, tier, api, notification):
 
     browser_query = (api.get("browser_query") or "").strip()
 
-    validation_text = (api.get("text") or "").strip()
+    # Pilot rows check Validation_Text in _success_and_error_steps instead
+    # (exact text, 60 s), so it must not also trigger Mode B here.
+    validation_text = (
+        "" if dd_client.pilot_config(project) else (api.get("text") or "").strip()
+    )
 
 
 
@@ -678,8 +744,8 @@ def setmonitor(project, tier, api, notification):
     pilot_steps = _success_and_error_steps(api, project)
 
     if parsed is None and pilot_steps:
-        # Pilot row whose checks all come from Success_Element /
-        # Api_Check_URL / Error_Text (added below) -- not a URL-only test.
+        # Pilot row whose checks all come from Validation_Text /
+        # Endpoint_Query / Error_Text (added below) -- not a URL-only test.
         pass
 
     elif parsed is None:

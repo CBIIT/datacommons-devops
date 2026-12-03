@@ -334,13 +334,17 @@ def setSynthetics(input_url):
                 "text": row["Validation_Text"],
                 # Optional browser checks (see set_browser_monitor.py). Read
                 # with .get() so a CSV without these columns still works.
-                "success_element": row.get("Success_Element") or "",
                 "error_text": row.get("Error_Text") or "",
-                "api_check_url": row.get("Api_Check_URL") or "",
                 # Optional multistep journey (pilot projects only).
                 "journey_study": row.get("Journey_Study") or "",
                 "journey_chart": row.get("Journey_Chart") or "",
             }
+            # Pilot rows only: an Endpoint_Query script that calls a different
+            # host than the row's URL checks the API behind that page. It
+            # becomes a step in the browser test instead of an API test.
+            api["api_check_script"] = set_browser_monitor.page_api_script(project, api)
+            if api["api_check_script"]:
+                api["query"] = ""
 
             monitor_id = None
 
@@ -352,7 +356,7 @@ def setSynthetics(input_url):
             elif (
                 api["browser_query"]
                 or api["text"]
-                or api["api_check_url"]
+                or api["api_check_script"]
                 or (api["journey_study"] and dd_client.pilot_config(project))
             ):
                 # NR Scripted Browser, or Validation_Text with no script at

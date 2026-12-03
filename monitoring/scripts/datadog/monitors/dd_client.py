@@ -295,24 +295,24 @@ def is_pilot_api_row(project, api):
     """
     True for a pilot-project CSV row that should become an API test even
     though it has no Endpoint_Query script: no browser columns are set, and
-    its checks come only from Success_Element / Error_Text plus api_checks.
+    its checks come only from Validation_Text / Error_Text plus api_checks.
     The request is a plain GET of the row's URL.
     """
     if not pilot_config(project):
         return False
-    if api.get("browser_query") or api.get("text") or api.get("api_check_url"):
+    if api.get("browser_query") or api.get("api_check_script"):
         return False
     if api.get("journey_study"):
         return False
-    return bool(split_texts(api.get("success_element")) or split_texts(api.get("error_text")))
+    return bool(split_texts(api.get("text")) or split_texts(api.get("error_text")))
 
 
 def pilot_text_assertions(project, api):
     """
     API-test body checks built from the CSV's plain-text columns, for pilot
-    projects only (other projects ignore the columns):
+    projects only (other projects do not use this function):
 
-      Success_Element  each text must be in the response body
+      Validation_Text  each text must be in the response body
       Error_Text       no text may be in the response body
 
     Several texts can be given per cell, separated by "|".
@@ -321,7 +321,7 @@ def pilot_text_assertions(project, api):
         return []
     assertions = [
         {"type": "body", "operator": "contains", "target": text}
-        for text in split_texts(api.get("success_element"))
+        for text in split_texts(api.get("text"))
     ]
     assertions += [
         {"type": "body", "operator": "doesNotContain", "target": text}
