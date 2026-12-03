@@ -93,8 +93,9 @@ def synthetics_location(location= "private"):
 #
 #   app / team   values for the app: and team: tags
 #   services     CSV Endpoint_Name (lower case) -> service: tag value
-#   api_checks   CSV Endpoint_Name (lower case) -> extra assertion bundles
-#                added to that endpoint's API test (see pilot_api_assertions)
+#                (an endpoint not listed gets "<app>-<endpoint name>")
+#
+# What each test checks comes from the CSV, for every project.
 STRATEGY_PILOT = {
     "cbioportal": {
         "app": "cbioportal",
@@ -105,14 +106,6 @@ STRATEGY_PILOT = {
             "study summary": "cbio-site",
             "api cancer types": "cbio-backend",
             "api public virtual studies": "cbio-session",
-        },
-        "api_checks": {
-            "api cancer types": ["json_content_type", "response_time"],
-            "api public virtual studies": [
-                "json_content_type",
-                "empty_json_array",
-                "response_time",
-            ],
         },
     },
 }
@@ -233,57 +226,29 @@ def synthetic_tags(project, tier, endpoint_name):
     ]
 
 
-def pilot_api_assertions(project, endpoint_name):
+def pilot_api_assertions(project):
     """
-    Extra API-test assertions for pilot projects, per the strategy's API
-    checklist. Empty for non-pilot projects and for endpoints without
-    api_checks. Bundles:
-
-      json_content_type  response Content-Type contains application/json
-                         (a proxy/WAF HTML error page fails)
-      response_time      responds in under 2 s (generous; catches slow but
-                         working degradation)
-      version_number     $.version looks like a version number, e.g.
-                         1.4.0.2 (liveness only -- never proof of DB health)
-      empty_json_array   body is exactly [] (cBio public_virtual_studies has
-                         no public virtual studies yet; change this check
-                         once some are published)
-
-    Success/error text checks come from the CSV (see pilot_text_assertions).
+    Assertions every API test of a pilot project gets, per the strategy's API
+    checklist. Empty for other projects. What the response must contain comes
+    from the CSV (Endpoint_Query script and text_assertions).
     """
-    config = pilot_config(project)
-    if not config:
+    if not pilot_config(project):
         return []
-
-    checks = config.get("api_checks", {}).get((endpoint_name or "").strip().lower(), [])
-    bundles = {
-        "json_content_type": {
+    return [
+        # A proxy/WAF HTML error page fails.
+        {
             "type": "header",
             "property": "content-type",
             "operator": "contains",
             "target": "application/json",
         },
-        "empty_json_array": {
-            "type": "body",
-            "operator": "is",
-            "target": "[]",
-        },
-        "response_time": {
+        # Generous; catches slow but working degradation.
+        {
             "type": "responseTime",
             "operator": "lessThan",
             "target": _PILOT_RESPONSE_TIME_MS,
         },
-        "version_number": {
-            "type": "body",
-            "operator": "validatesJSONPath",
-            "target": {
-                "jsonPath": "$.version",
-                "operator": "matches",
-                "targetValue": r"^\d+\.\d+",
-            },
-        },
-    }
-    return [dict(bundles[name]) for name in checks]
+    ]
 
 
 def split_texts(value):
@@ -291,43 +256,16 @@ def split_texts(value):
     return [t.strip() for t in (value or "").split("|") if t.strip()]
 
 
-def is_pilot_api_row(project, api):
+def text_assertions(api):
     """
-    True for a pilot-project CSV row that should become an API test even
-    though it has no Endpoint_Query script: no browser columns are set, and
-    its checks come only from Validation_Text / Error_Text plus api_checks.
-    The request is a plain GET of the row's URL.
+    API-test body checks from the CSV's Validation_Text: each text (separated
+    by "|") must be in the response body. Error texts come from the
+    Endpoint_Query script (set_api_multistep_monitor._parse_error_texts).
     """
-    if not pilot_config(project):
-        return False
-    if api.get("browser_query") or api.get("api_check_script"):
-        return False
-    if api.get("journey_study"):
-        return False
-    return bool(split_texts(api.get("text")) or split_texts(api.get("error_text")))
-
-
-def pilot_text_assertions(project, api):
-    """
-    API-test body checks built from the CSV's plain-text columns, for pilot
-    projects only (other projects do not use this function):
-
-      Validation_Text  each text must be in the response body
-      Error_Text       no text may be in the response body
-
-    Several texts can be given per cell, separated by "|".
-    """
-    if not pilot_config(project):
-        return []
-    assertions = [
+    return [
         {"type": "body", "operator": "contains", "target": text}
         for text in split_texts(api.get("text"))
     ]
-    assertions += [
-        {"type": "body", "operator": "doesNotContain", "target": text}
-        for text in split_texts(api.get("error_text"))
-    ]
-    return assertions
 
 
 def dd_app_base():

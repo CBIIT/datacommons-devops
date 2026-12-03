@@ -1,4 +1,4 @@
-Project_Name,Project_Acronym,Program,Tier,Endpoint_Name,URL,Endpoint_Query,Validation_Text,Slack_Channel,Alert_Email,Monitored_Resources,Browser_Query,Downtime_Start,Downtime_End,Downtime_TZ,Downtime_Days,Location,Error_Text,Journey_Study,Journey_Chart
+Project_Name,Project_Acronym,Program,Tier,Endpoint_Name,URL,Endpoint_Query,Validation_Text,Slack_Channel,Alert_Email,Monitored_Resources,Browser_Query,Downtime_Start,Downtime_End,Downtime_TZ,Downtime_Days,Location
 Population Sciences Data Commons,Popsci,CRDC,prod,Portal,https://populationsciences.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-prod-popsci,,,,,,,,Public
 Population Sciences Data Commons,Popsci,CRDC,prod,API-OS,https://populationsciences.datacommons.cancer.gov/v1/public-graphql/,"var assert = require('assert');
 
@@ -118,8 +118,30 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/studies?projection=DETAILE
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Sex at Birth
+);",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-prod-cbio,,,"const CONFIG = {
+    ERROR_TEXTS: [
+        'Request has been terminated',
+        'Unsuccessful HTTP response',
+        'Parser is unable to parse the response'
+    ]
+};",,,,,Public
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-prod-cbio,,,"const CONFIG = {
+    STEPS: [
+        'Continue (optional)',
+        'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
+        'Explore Selected Studies'
+    ],
+    CHECKS: [
+        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
+    ],
+    ERROR_TEXTS: [
+        'Request has been terminated',
+        'Unsuccessful HTTP response',
+        'Parser is unable to parse the response'
+    ]
+};",,,,,Public
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Cancer Types,https://cbioportal-api.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
@@ -138,10 +160,34 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
 
     const firstObj = body[0];
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
+    assert.ok(!response.body.includes('""error""'), 'Expected no ""error"" in the response.');
+    assert.ok(!response.body.includes('""message""'), 'Expected no ""message"" in the response.');
+    assert.ok(!response.body.includes('<html'), 'Expected no <html in the response.');
 
   }
-);",cancerTypeId,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,"""error""|""message""|<html"
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Public Virtual Studies,https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,"""error""|""message""|<html"
+);",cancerTypeId,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Public Virtual Studies,https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
+
+$http.get('https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies',
+
+  function (err, response, body) {
+
+    if (err) {
+        throw new Error(err);
+    }
+
+    console.log('Response:', body);
+    console.log('Response:', response.statusCode);
+
+    assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
+    assert.ok(Array.isArray(body), 'Expected response body to be an array.');
+    assert.equal(body.length, 0, 'Expected no public virtual studies.');
+    assert.ok(!response.body.includes('""error""'), 'Expected no ""error"" in the response.');
+    assert.ok(!response.body.includes('""message""'), 'Expected no ""message"" in the response.');
+    assert.ok(!response.body.includes('<html'), 'Expected no <html in the response.');
+
+  }
+);",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Portal,https://cbioportal-dev.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DETAILED',
@@ -161,8 +207,30 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DET
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Sex at Birth
+);",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    ERROR_TEXTS: [
+        'Request has been terminated',
+        'Unsuccessful HTTP response',
+        'Parser is unable to parse the response'
+    ]
+};",,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    STEPS: [
+        'Continue (optional)',
+        'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
+        'Explore Selected Studies'
+    ],
+    CHECKS: [
+        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
+    ],
+    ERROR_TEXTS: [
+        'Request has been terminated',
+        'Unsuccessful HTTP response',
+        'Parser is unable to parse the response'
+    ]
+};",,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Cancer Types,https://cbioportal-api-dev.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
@@ -181,9 +249,33 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
 
     const firstObj = body[0];
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
+    assert.ok(!response.body.includes('""error""'), 'Expected no ""error"" in the response.');
+    assert.ok(!response.body.includes('""message""'), 'Expected no ""message"" in the response.');
+    assert.ok(!response.body.includes('<html'), 'Expected no <html in the response.');
   }
-);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error""|""message""|<html"
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Public Virtual Studies,https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error""|""message""|<html"
+);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Public Virtual Studies,https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
+
+$http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies',
+
+  function (err, response, body) {
+
+    if (err) {
+        throw new Error(err);
+    }
+
+    console.log('Response:', body);
+    console.log('Response:', response.statusCode);
+
+    assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
+    assert.ok(Array.isArray(body), 'Expected response body to be an array.');
+    assert.equal(body.length, 0, 'Expected no public virtual studies.');
+    assert.ok(!response.body.includes('""error""'), 'Expected no ""error"" in the response.');
+    assert.ok(!response.body.includes('""message""'), 'Expected no ""message"" in the response.');
+    assert.ok(!response.body.includes('<html'), 'Expected no <html in the response.');
+
+  }
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Portal,https://cbioportal-qa.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETAILED',
@@ -203,8 +295,30 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETA
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Sex at Birth
+);",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    ERROR_TEXTS: [
+        'Request has been terminated',
+        'Unsuccessful HTTP response',
+        'Parser is unable to parse the response'
+    ]
+};",,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    STEPS: [
+        'Continue (optional)',
+        'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
+        'Explore Selected Studies'
+    ],
+    CHECKS: [
+        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
+    ],
+    ERROR_TEXTS: [
+        'Request has been terminated',
+        'Unsuccessful HTTP response',
+        'Parser is unable to parse the response'
+    ]
+};",,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Cancer Types,https://cbioportal-api-qa.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
@@ -223,10 +337,34 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
 
     const firstObj = body[0];
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
+    assert.ok(!response.body.includes('""error""'), 'Expected no ""error"" in the response.');
+    assert.ok(!response.body.includes('""message""'), 'Expected no ""message"" in the response.');
+    assert.ok(!response.body.includes('<html'), 'Expected no <html in the response.');
 
   }
-);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error""|""message""|<html"
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Public Virtual Studies,https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error""|""message""|<html"
+);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Public Virtual Studies,https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
+
+$http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies',
+
+  function (err, response, body) {
+
+    if (err) {
+        throw new Error(err);
+    }
+
+    console.log('Response:', body);
+    console.log('Response:', response.statusCode);
+
+    assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
+    assert.ok(Array.isArray(body), 'Expected response body to be an array.');
+    assert.equal(body.length, 0, 'Expected no public virtual studies.');
+    assert.ok(!response.body.includes('""error""'), 'Expected no ""error"" in the response.');
+    assert.ok(!response.body.includes('""message""'), 'Expected no ""message"" in the response.');
+    assert.ok(!response.body.includes('<html'), 'Expected no <html in the response.');
+
+  }
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Portal,https://cbioportal-stage.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=DETAILED',
@@ -246,8 +384,30 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=D
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated|Unsuccessful HTTP response|Parser is unable to parse the response,NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Sex at Birth
+);",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    ERROR_TEXTS: [
+        'Request has been terminated',
+        'Unsuccessful HTTP response',
+        'Parser is unable to parse the response'
+    ]
+};",,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    STEPS: [
+        'Continue (optional)',
+        'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
+        'Explore Selected Studies'
+    ],
+    CHECKS: [
+        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
+    ],
+    ERROR_TEXTS: [
+        'Request has been terminated',
+        'Unsuccessful HTTP response',
+        'Parser is unable to parse the response'
+    ]
+};",,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Cancer Types,https://cbioportal-api-stage.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
@@ -266,10 +426,34 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
 
     const firstObj = body[0];
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
+    assert.ok(!response.body.includes('""error""'), 'Expected no ""error"" in the response.');
+    assert.ok(!response.body.includes('""message""'), 'Expected no ""message"" in the response.');
+    assert.ok(!response.body.includes('<html'), 'Expected no <html in the response.');
 
   }
-);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error""|""message""|<html"
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Public Virtual Studies,https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies,,,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error""|""message""|<html"
+);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Public Virtual Studies,https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
+
+$http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies',
+
+  function (err, response, body) {
+
+    if (err) {
+        throw new Error(err);
+    }
+
+    console.log('Response:', body);
+    console.log('Response:', response.statusCode);
+
+    assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
+    assert.ok(Array.isArray(body), 'Expected response body to be an array.');
+    assert.equal(body.length, 0, 'Expected no public virtual studies.');
+    assert.ok(!response.body.includes('""error""'), 'Expected no ""error"" in the response.');
+    assert.ok(!response.body.includes('""message""'), 'Expected no ""message"" in the response.');
+    assert.ok(!response.body.includes('<html'), 'Expected no <html in the response.');
+
+  }
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 Cancer Data Aggregator,CDA,CRDC,Prod,API,https://cda.datacommons.cancer.gov/,"var assert = require('assert');
 
 $http.get('https://cda.datacommons.cancer.gov/columns/',

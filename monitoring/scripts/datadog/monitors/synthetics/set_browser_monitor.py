@@ -137,6 +137,7 @@ from monitors import dd_client
 
 from monitors.synthetics.script_parsing import extract_balanced_braces
 from monitors.synthetics.set_api_multistep_monitor import (
+    _parse_post_body,
     _parse_request,
     _parse_status_code,
 )
@@ -479,83 +480,125 @@ def _click_step(name, xpath, timeout=30):
     }
 
 
-def _study_journey_steps(api, project):
-    """
-    Multistep cBioPortal journey (strategy L1 work item 5): home page -> select
-    a study -> open its summary page, with a check after every action. Built
-    only for pilot projects when the CSV row has a Journey_Study.
+# "<step name>: <XPath>" in a journey entry. The space after the colon is
+# required, so a plain URL is not mistaken for one.
+_NAMED_XPATH_RE = re.compile(r"^(?P<name>.*?):\s+(?P<xpath>\(*//.*)$")
+_OPTIONAL_RE = re.compile(r"\s*\(optional\)$", re.IGNORECASE)
+_JS_STRING_RE = re.compile(r"\s*(?:'([^']*)'|\"([^\"]*)\")\s*(,|(?=\]))")
 
-      Journey_Study  name of the study to open, exactly as the home page shows it
-      Journey_Chart  title of a summary-page chart that must be drawn
 
-    The chart check matters most: when a study-page API call fails, cBioPortal
-    shows no error text. The page stays blank, or keeps its title and counts
-    and leaves the charts empty.
+def _config_list(script, key):
     """
-    study = (api.get("journey_study") or "").strip()
-    chart = (api.get("journey_chart") or "").strip()
-    if not study or not dd_client.pilot_config(project):
+    The strings in CONFIG.<key>: ['...', "..."] of a Browser_Query script.
+    [] if the key is not there. Stops the run if the list cannot be read, so a
+    typo never drops checks silently.
+    """
+    marker = _CONFIG_BLOCK_RE.search(script)
+    config = extract_balanced_braces(script, marker.end() - 1) if marker else None
+    start = re.search(r"(?<!\w)" + key + r"\s*:\s*\[", config or "")
+    if not start:
         return []
-
-    study_text = "text()[normalize-space()={}]".format(_xpath_string_literal(study))
-    explore_button = (
-        "//a[contains(normalize-space(), 'Explore Selected Studies')]"
-        "[not(contains(@class, 'disabled'))]"
-    )
-
-    # The warning popup covers the page, so it must be closed before clicking.
-    # Not critical: if the popup is ever removed, the journey still works.
-    close_popup = _click_step(
-        "Close warning popup", "//button[normalize-space()='Continue']", timeout=15
-    )
-    close_popup["allowFailure"] = True
-    close_popup["isCritical"] = False
-
-    steps = [
-        close_popup,
-        _click_step("Select study", "(//*[{}])[1]".format(study_text)),
-        _element_present_step("Study is selected", explore_button),
-        _click_step("Open study summary", explore_button),
-        _element_present_step(
-            "Study page shows study name",
-            "//*[@data-test='study-view-header']//*[{}]".format(study_text),
-        ),
-        _element_present_step(
-            "Study has samples",
-            "//*[@data-test='selected-samples']"
-            "[normalize-space()!='' and normalize-space()!='0']",
-        ),
-    ]
-    if chart:
-        steps.append(
-            _element_present_step(
-                "Chart is drawn: {}".format(chart),
-                "(//*[starts-with(@data-test, 'chart-container-')]"
-                "[.//*[text()[normalize-space()={}]]]"
-                "//*[local-name()='svg']//*[local-name()='path'])[1]".format(
-                    _xpath_string_literal(chart)
-                ),
+    values = []
+    pos = start.end()
+    while not re.compile(r"\s*\]").match(config, pos):
+        match = _JS_STRING_RE.match(config, pos)
+        if not match:
+            raise SystemExit(
+                "Browser_Query: cannot read CONFIG.{} near: {}".format(
+                    key, config[pos : pos + 80].strip()
+                )
             )
-        )
+        values.append(_first_group(match).strip())
+        pos = match.end()
+    return [v for v in values if v]
+
+
+# Skips buttons and links that are still greyed out.
+_NOT_DISABLED = (
+    "[not(ancestor-or-self::*[@disabled or @aria-disabled='true' "
+    "or contains(concat(' ', normalize-space(@class), ' '), ' disabled ')])]"
+)
+
+
+def _ascii_lower(text):
+    """Lower-case A-Z only, to match what the XPath translate() call does."""
+    return re.sub(r"[A-Z]", lambda m: m.group().lower(), text)
+
+
+def _journey_target(entry):
+    """(step name or None, XPath) for one CONFIG.STEPS / CONFIG.CHECKS entry."""
+    match = _NAMED_XPATH_RE.match(entry)
+    if match:
+        return match.group("name"), match.group("xpath")
+    # Ignore upper/lower case: CSS often shows "Explore" as "EXPLORE".
+    return None, (
+        "//*[text()[translate(normalize-space(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', "
+        "'abcdefghijklmnopqrstuvwxyz')={}]]".format(_xpath_string_literal(_ascii_lower(entry)))
+    )
+
+
+def _journey_steps(api):
+    """
+    Multistep user journey (strategy L1 work item 5), read from the CONFIG
+    block in Browser_Query, for any project. Nothing here is specific to one
+    site.
+
+      STEPS   what to click, in order. Each entry is the full text of the link
+              or button (upper/lower case does not matter), or
+              "<step name>: <XPath>". "(optional)" at the end means the test
+              goes on if it is not there (e.g. a popup).
+      CHECKS  what must be on the page after the last click. Each entry is the
+              full text, or "<step name>: <XPath>".
+
+    Between two clicks, a check confirms that the next thing to click is there
+    and not disabled, so a failure shows which action did not work.
+    """
+    script = api.get("browser_query") or ""
+    steps = []
+    clicked = False
+    for entry in _config_list(script, "STEPS"):
+        optional = bool(_OPTIONAL_RE.search(entry))
+        entry = _OPTIONAL_RE.sub("", entry)
+        name, xpath = _journey_target(entry)
+        if name is None:
+            xpath = "({}{})[1]".format(xpath, _NOT_DISABLED)
+        label = name or entry
+
+        if clicked and not optional:
+            steps.append(_element_present_step("Ready to click: {}".format(label), xpath))
+        click = _click_step("Click: {}".format(label), xpath, timeout=15 if optional else 30)
+        if optional:
+            click["allowFailure"] = True
+            click["isCritical"] = False
+        else:
+            clicked = True
+        steps.append(click)
+
+    for entry in _config_list(script, "CHECKS"):
+        name, xpath = _journey_target(entry)
+        if name is None:
+            xpath = "({})[1]".format(xpath)
+        steps.append(_element_present_step(name or "Page shows: {}".format(entry), xpath))
     return steps
 
 
-def page_api_script(project, api):
+def page_api_script(api):
     """
     The row's Endpoint_Query script if it checks the API behind a web page,
-    else "". Pilot projects only.
+    else "" (the script is then an API test of its own).
 
-    A script that calls the same host as the row's URL is the endpoint under
-    test and stays an API test. A script that calls a different host (Portal
-    page -> API host) is an extra check for the page's browser test.
+    It belongs to a page when the row has a Browser_Query, or when it has a Validation_Text and the script calls a different host than
+    the row's URL (Portal page -> API host).
     """
     script = api.get("query") or ""
-    if not dd_client.pilot_config(project):
-        return ""
     _, url = _parse_request(script)
-    if not url or urlparse(url).hostname == urlparse(api["url"]).hostname:
+    if not url:
         return ""
-    return script
+    if api.get("browser_query"):
+        return script
+    if api.get("text") and urlparse(url).hostname != urlparse(api["url"]).hostname:
+        return script
+    return ""
 
 
 # Checks understood in a page API script, and the Datadog assertions each one
@@ -594,6 +637,10 @@ _PAGE_API_CHECKS = [
 def _page_api_step(script):
     """Build the browser test's HTTP step from a page API script."""
     method, url = _parse_request(script)
+    request = {"method": method, "url": url}
+    if method == "POST":
+        request["headers"] = {"Content-Type": "application/json"}
+        request["body"] = _parse_post_body(script)
     assertions = [
         {"type": "statusCode", "operator": "is", "target": _parse_status_code(script)}
     ]
@@ -619,7 +666,7 @@ def _page_api_step(script):
             "request": {
                 "subtype": "http",
                 "config": {
-                    "request": {"method": method, "url": url},
+                    "request": request,
                     "assertions": assertions,
                 },
                 "options": {},
@@ -632,12 +679,11 @@ def _success_and_error_steps(api, project):
     """
     Optional "the page really loaded its data" checks from the CSV, appended
     after the main assertion. Blank cells add nothing, so rows without them
-    are built exactly as before. Only applied to strategy pilot projects
-    (dd_client.STRATEGY_PILOT, i.e. cBio), in every tier. Other projects
-    ignore the new columns and use Validation_Text as described at the top
-    of this file (Mode A / Mode B).
+    are built exactly as before. Works for any project, in every tier.
 
-      Validation_Text  plain text that only shows when the page loaded its
+      Validation_Text  strategy pilot projects only (dd_client.STRATEGY_PILOT);
+                       other projects use it as described at the top of this
+                       file (Mode A / Mode B). Plain text that only shows when the page loaded its
                        data from the backend (e.g. a name built from an API
                        response). An element whose own text is exactly this
                        must be present within 60 s. The XPath is built here,
@@ -645,17 +691,17 @@ def _success_and_error_steps(api, project):
       Endpoint_Query   $http script for the API call the page's data comes
                        from (see page_api_script). It becomes an HTTP step;
                        the URL and every check are read from the script.
-      Error_Text       text the app shows when a backend call fails. The
-                       page must not contain it. Several texts can be given,
-                       separated by "|"; each becomes its own step.
+      Browser_Query    CONFIG.STEPS / CONFIG.CHECKS: a multistep user journey
+                       (see _journey_steps).
+                       CONFIG.ERROR_TEXTS: texts the app shows when a backend
+                       call fails. The page must not contain them; each
+                       becomes its own step.
     """
-    if not dd_client.pilot_config(project):
-        return []
-
     steps = []
-    success_text = (api.get("text") or "").strip()
+    success_text = (
+        (api.get("text") or "").strip() if dd_client.pilot_config(project) else ""
+    )
     api_check_script = (api.get("api_check_script") or "").strip()
-    error_text = (api.get("error_text") or "").strip()
 
     if success_text:
         success_xpath = "(//*[text()[normalize-space()={}]])[1]".format(
@@ -682,9 +728,9 @@ def _success_and_error_steps(api, project):
         steps.append(_page_api_step(api_check_script))
 
     # Home page checks come first, then the journey, then the error texts.
-    steps.extend(_study_journey_steps(api, project))
+    steps.extend(_journey_steps(api))
 
-    for text in dd_client.split_texts(error_text):
+    for text in _config_list(api.get("browser_query") or "", "ERROR_TEXTS"):
         steps.append(
             {
                 "name": "Error text not shown: {}".format(text),
@@ -741,11 +787,17 @@ def setmonitor(project, tier, api, notification):
     # A reload runs first for every browser monitor, including the URL-only
     # fallbacks below -- see _refresh_step for the reasoning. Non-critical.
     steps = [_refresh_step()]
-    pilot_steps = _success_and_error_steps(api, project)
+    csv_steps = _success_and_error_steps(api, project)
 
-    if parsed is None and pilot_steps:
-        # Pilot row whose checks all come from Validation_Text /
-        # Endpoint_Query / Error_Text (added below) -- not a URL-only test.
+    if parsed is None and csv_steps:
+        if browser_query and not any(
+            _config_list(browser_query, key) for key in ("STEPS", "CHECKS", "ERROR_TEXTS")
+        ):
+            print(
+                "WARNING: {}: Browser_Query was not understood and was "
+                "skipped.".format(monitor_name)
+            )
+        # Row whose checks all come from the CSV columns (added below) -- not a URL-only test.
         pass
 
     elif parsed is None:
@@ -952,7 +1004,7 @@ def setmonitor(project, tier, api, notification):
 
 
 
-    steps.extend(pilot_steps)
+    steps.extend(csv_steps)
 
     payload = {
 

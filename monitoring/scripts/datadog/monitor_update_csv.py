@@ -30,6 +30,40 @@ not case-sensitive.
             endpoints. Still worth setting explicitly.
 An unrecognised value stops the run so the CSV can be corrected.
 
+Success text: Validation_Text must be on the page (or in the API response).
+
+Error text in an API response (optional, any project): add a line like this to
+the Endpoint_Query script for each text that must NOT be in the response.
+  assert.ok(!response.body.includes('"error"'), 'Expected no error.');
+
+User journey and page error texts (optional, any project): put this in
+Browser_Query. Each of the three lists can be left out.
+  const CONFIG = {
+      STEPS: [
+          'Continue (optional)',
+          'Explore Studies'
+      ],
+      CHECKS: [
+          'Study Name',
+          'Table has rows: //table//tbody/tr'
+      ],
+      ERROR_TEXTS: [
+          'Something went wrong'
+      ]
+  };
+  STEPS    what to click, in order, by the full text a user sees (upper/lower
+           case does not matter). "(optional)" is for things like a popup that
+           may not appear.
+  CHECKS   what must be on the page after the last click: the full text, or
+           "<step name>: <XPath>" when text alone is not enough. Pick something
+           that is not on the start page, or it can pass before the click.
+  ERROR_TEXTS  texts that must NOT be on the page at the end.
+  Put a text that contains ' in double quotes. Do not add // comments.
+The test opens the row's URL. To add a journey to a site, add a NEW row with
+its own Endpoint_Name. Filling Browser_Query on an existing API-test row can
+change that test's type, which Datadog may reject, and a rejected test stops
+the run.
+
 New CSV columns (all optional — leave Downtime_Start blank to skip):
   Downtime_Start   "HH:MM" 24-hour local start time, e.g. "19:00"
   Downtime_End     "HH:MM" 24-hour local end time, e.g. "07:00"
@@ -332,32 +366,23 @@ def setSynthetics(input_url):
                 "query": row["Endpoint_Query"],
                 "browser_query": row["Browser_Query"],
                 "text": row["Validation_Text"],
-                # Optional browser checks (see set_browser_monitor.py). Read
-                # with .get() so a CSV without these columns still works.
-                "error_text": row.get("Error_Text") or "",
-                # Optional multistep journey (pilot projects only).
-                "journey_study": row.get("Journey_Study") or "",
-                "journey_chart": row.get("Journey_Chart") or "",
             }
-            # Pilot rows only: an Endpoint_Query script that calls a different
-            # host than the row's URL checks the API behind that page. It
-            # becomes a step in the browser test instead of an API test.
-            api["api_check_script"] = set_browser_monitor.page_api_script(project, api)
+            # On a web page row, an Endpoint_Query script checks the API behind
+            # the page. It becomes a step in the browser test instead of an
+            # API test.
+            api["api_check_script"] = set_browser_monitor.page_api_script(api)
             if api["api_check_script"]:
                 api["query"] = ""
 
             monitor_id = None
 
-            if api["query"] or dd_client.is_pilot_api_row(project, api):
-                # NR Scripted API → DD multi-step API test. Pilot rows may
-                # instead leave Endpoint_Query blank and list their checks
-                # in the CSV text columns (a plain GET of the URL).
+            if api["query"]:
+                # NR Scripted API → DD multi-step API test
                 monitor_id = set_api_multistep_monitor.setmonitor(project, tier, api, notification)
             elif (
                 api["browser_query"]
                 or api["text"]
                 or api["api_check_script"]
-                or (api["journey_study"] and dd_client.pilot_config(project))
             ):
                 # NR Scripted Browser, or Validation_Text with no script at
                 # all (assume the page may be JS-rendered, so a raw HTTP

@@ -24,6 +24,9 @@ JS engine) into a single DataDog HTTP step:
     function the script defines outside the callback (e.g. a `parseJson`
     wrapper) is carried over too, since the callback may call it.
 
+  - `assert.ok(!response.body.includes('<text>'))` becomes a body
+    "does not contain" assertion.
+
 This assumes each script has exactly one anonymous `$http` callback function
 (true for every script in both CSVs today) and that `response.statusCode`
 assertions are the only per-response detail used outside the callback body,
@@ -71,6 +74,13 @@ _CALLBACK_RE = re.compile(
 _ERR_CHECK_RE = re.compile(r"if\s*\(\s*\w+\s*\)\s*(?:\{[^{}]*\}|[^;{}]*;)")
 _CONSOLE_LOG_RE = re.compile(r"console\.log\([^;]*\);")
 _STATUS_ASSERT_LINE_RE = re.compile(r"assert\.equal\(\s*response\.statusCode[^;]*;")
+# assert.ok(!response.body.includes('<text>'), ...) -- text that must not be in
+# the raw response. Becomes a body "does not contain" check, because the
+# JavaScript assertion only sees the parsed JSON.
+_ERROR_TEXT_RE = re.compile(
+    r"assert\.ok\(\s*!\s*response\.body\.includes\(\s*"
+    r"(?:'([^']*)'|\"([^\"]*)\")\s*\)[^;]*;"
+)
 _ASSERT_CALL_RE = re.compile(r"\bassert\.")
 _JSON_BLOCK_RE = re.compile(r"json\s*:\s*\{")
 _BARE_KEY_RE = re.compile(r"(?<=[{,\s])(\w+)\s*:")
@@ -107,6 +117,14 @@ def _parse_status_code(script):
     return int(match.group(1)) if match else 200
 
 
+def _parse_error_texts(script):
+    """Body checks for the texts the script says must not be in the response."""
+    return [
+        {"type": "body", "operator": "doesNotContain", "target": sq or dq}
+        for sq, dq in _ERROR_TEXT_RE.findall(script or "")
+    ]
+
+
 def _extract_helper_functions(script):
     """Return the full source text of every named top-level helper function."""
     helpers = []
@@ -140,6 +158,7 @@ def _parse_js_assertion(script):
     inner = _ERR_CHECK_RE.sub("", inner)
     inner = _CONSOLE_LOG_RE.sub("", inner)
     inner = _STATUS_ASSERT_LINE_RE.sub("", inner)
+    inner = _ERROR_TEXT_RE.sub("", inner)
     inner = inner.strip()
     if not inner:
         return None
@@ -195,14 +214,10 @@ def setmonitor(project, tier, api, notification):
     script = api["query"]
     method, parsed_url = _parse_request(script)
     if method is None:
-        # A blank Endpoint_Query is expected for pilot rows whose checks come
-        # from the CSV text columns (dd_client.is_pilot_api_row); only warn
-        # when a script was given but could not be parsed.
-        if script.strip():
-            print(
-                "WARNING: {}: no $http.get/post/put/delete(...) call found in "
-                "Endpoint_Query; defaulting to GET {}.".format(monitor_name, api["url"])
-            )
+        print(
+            "WARNING: {}: no $http.get/post/put/delete(...) call found in "
+            "Endpoint_Query; defaulting to GET {}.".format(monitor_name, api["url"])
+        )
         method = "GET"
     request = {
         "method": method,
@@ -225,11 +240,12 @@ def setmonitor(project, tier, api, notification):
     js_assertion = _parse_js_assertion(script)
     if js_assertion:
         assertions.append(js_assertion)
-    # Pilot projects only: Content-Type / response-time / version checks from
-    # the strategy's API checklist, plus the CSV's Validation_Text /
-    # Error_Text body checks. Empty for everyone else.
-    assertions.extend(dd_client.pilot_api_assertions(project, api["name"]))
-    assertions.extend(dd_client.pilot_text_assertions(project, api))
+    # Pilot projects only: Content-Type and response-time checks from the
+    # strategy's API checklist. Then, for any project, the success text from
+    # Validation_Text and the error texts from the script.
+    assertions.extend(dd_client.pilot_api_assertions(project))
+    assertions.extend(dd_client.text_assertions(api))
+    assertions.extend(_parse_error_texts(script))
 
     payload = {
         "config": {
