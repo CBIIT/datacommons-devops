@@ -1425,17 +1425,6 @@ $http.get('https://studycatalog.cancer.gov/service/ping',
   }
 );""",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public
 CCDI Datasharing,Datasharing Hub,CCDI,Prod,Portal,https://datasharing.cancer.gov/post/Data/cancer-data-resources/,,,Expand_Data_Commons-ccdi-datasharing-prod,,,,,,,,Public
-CCDI Datasharing,Datasharing Hub,CCDI,Prod,About ODS,https://datasharing.cancer.gov/,,,Expand_Data_Commons-ccdi-datasharing-prod,,,"const CONFIG = {
-    STEPS: [
-        'Continue (optional)',
-        ""About: //div[contains(@class, 'navbar-item') and normalize-space()='About']"",
-        'About the Office of Data Sharing'
-    ],
-    CHECKS: [
-        'About the NCI Office of Data Sharing (ODS)',
-        'Joe Flores-Toro, Ph.D.'
-    ]
-};",,,,,Public
 CCDI DCC Federation API Server,DCC,CCDI,Dev,API Subject,https://dcc-dev.ccdi.cancer.gov/api/v1/subject,"var assert = require('assert');
 
 $http.get('https://dcc-dev.ccdi.cancer.gov/api/v1/subject',

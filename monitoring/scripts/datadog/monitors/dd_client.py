@@ -187,13 +187,6 @@ STRATEGY_PILOT = {
             "api public virtual studies": "cbio-session",
         },
     },
-    "datasharing hub": {
-        "app": "datasharing-hub",
-        "display_name": "Datasharing Hub",
-        "team": "devops",
-        "services": {"about ods": "datasharing-hub-site"},
-        "only_endpoints": ["about ods"],
-    },
 }
 
 # Strategy L1: one fast retry ~5 s after a failure, then the test must keep
