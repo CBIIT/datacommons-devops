@@ -5,6 +5,7 @@ Shared DataDog API helpers used by all monitor/synthetic modules.
 
 import os
 import json
+import time
 
 import requests
 
@@ -23,6 +24,80 @@ def headers():
         "DD-APPLICATION-KEY": os.getenv("DD_APP_KEY"),
         "Content-Type": "application/json",
     }
+
+
+# Temporary Datadog API errors are retried, waiting 2, 4 and 8 seconds.
+MAX_RETRIES = 3
+BACKOFF_SECONDS = 2
+RETRY_STATUS_CODES = {429, 500, 502, 503, 504}
+# A POST creates something. After a 500, 502, 504 or a lost connection Datadog
+# may already have created it, and sending it again would make a duplicate.
+# create() handles those errors by looking for the new item first.
+RETRY_STATUS_CODES_POST = {429, 503}
+
+
+def request(method, url, **kwargs):
+    """
+    Send a Datadog API request, retrying temporary errors. Returns the last
+    response, so the caller still handles an error that does not go away.
+    """
+    is_post = method == "POST"
+    retry_codes = RETRY_STATUS_CODES_POST if is_post else RETRY_STATUS_CODES
+    delay = BACKOFF_SECONDS
+    for attempt in range(MAX_RETRIES + 1):
+        last_attempt = attempt == MAX_RETRIES
+        wait = delay
+        try:
+            response = requests.request(method, url, **kwargs)
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
+            if is_post or last_attempt:
+                raise
+            reason = type(e).__name__
+        else:
+            if response.status_code not in retry_codes or last_attempt:
+                return response
+            reason = "HTTP {}".format(response.status_code)
+            reset = response.headers.get("X-RateLimit-Reset", "")
+            if response.status_code == 429 and reset.isdigit():
+                wait = max(int(reset), 1)
+
+        print("  {} from Datadog ({} {}), retry {} of {} in {}s".format(
+            reason, method, url, attempt + 1, MAX_RETRIES, wait))
+        time.sleep(wait)
+        delay *= 2
+
+
+def create(url, payload, find_existing, id_key):
+    """
+    Create a test or monitor and return its id. After an error where Datadog
+    may already have created it, look it up by name with *find_existing*
+    before sending it again, so a retry never makes a duplicate.
+    """
+    delay = BACKOFF_SECONDS
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            response = request("POST", url, headers=headers(), data=json.dumps(payload))
+            response.raise_for_status()
+            return response.json().get(id_key)
+        except requests.exceptions.RequestException as e:
+            status = e.response.status_code if e.response is not None else None
+            if status is None:
+                unclear = isinstance(
+                    e, (requests.exceptions.ConnectionError, requests.exceptions.Timeout))
+            else:
+                # request() has already retried RETRY_STATUS_CODES_POST.
+                unclear = status in RETRY_STATUS_CODES - RETRY_STATUS_CODES_POST
+            if not unclear or attempt == MAX_RETRIES:
+                raise SystemExit(e)
+            reason = "HTTP {}".format(status) if status else type(e).__name__
+
+        print("  {} from Datadog while creating {}, retry {} of {} in {}s".format(
+            reason, payload["name"], attempt + 1, MAX_RETRIES, delay))
+        time.sleep(delay)
+        delay *= 2
+        existing_id = find_existing(payload["name"])
+        if existing_id:
+            return existing_id
 
 
 # Where synthetic tests run from.
@@ -387,7 +462,8 @@ def find_synthetic_test(name):
     exactly matches *name*, or None if not found.
     """
     try:
-        response = requests.get(
+        response = request(
+            "GET",
             "{}/api/v1/synthetics/tests".format(dd_api_base()),
             headers=headers(),
         )
@@ -413,7 +489,8 @@ def upsert_synthetic_test(public_id, test_type, payload):
     if public_id:
         # DataDog update endpoint: PUT /api/v1/synthetics/tests/{public_id}
         try:
-            response = requests.put(
+            response = request(
+                "PUT",
                 "{}/{}".format(base, public_id),
                 headers=h,
                 data=json.dumps(payload),
@@ -425,16 +502,7 @@ def upsert_synthetic_test(public_id, test_type, payload):
     else:
         # DataDog create endpoint: POST /api/v1/synthetics/tests/api  (or /browser)
         endpoint = "{}/{}".format(base, test_type)
-        try:
-            response = requests.post(
-                endpoint,
-                headers=h,
-                data=json.dumps(payload),
-            )
-            response.raise_for_status()
-        except requests.exceptions.RequestException as e:
-            raise SystemExit(e)
-        return response.json().get("public_id")
+        return create(endpoint, payload, find_synthetic_test, "public_id")
 
 
 def upsert_and_report(monitor_name, test_type, payload):
@@ -459,7 +527,8 @@ def find_monitor(name):
     matches *name*, or None if not found.
     """
     try:
-        response = requests.get(
+        response = request(
+            "GET",
             "{}/api/v1/monitor".format(dd_api_base()),
             headers=headers(),
             params={"name": name},
@@ -483,7 +552,8 @@ def upsert_monitor(monitor_id, payload):
 
     if monitor_id:
         try:
-            response = requests.put(
+            response = request(
+                "PUT",
                 "{}/{}".format(base, monitor_id),
                 headers=h,
                 data=json.dumps(payload),
@@ -493,13 +563,4 @@ def upsert_monitor(monitor_id, payload):
             raise SystemExit(e)
         return monitor_id
     else:
-        try:
-            response = requests.post(
-                base,
-                headers=h,
-                data=json.dumps(payload),
-            )
-            response.raise_for_status()
-        except requests.exceptions.RequestException as e:
-            raise SystemExit(e)
-        return response.json().get("id")
+        return create(base, payload, find_monitor, "id")

@@ -17,7 +17,8 @@ Idempotency:
 """
 
 import os
-import requests
+
+from monitors import dd_client
 
 DD_SITE = os.getenv("DD_SITE", "datadoghq.com")
 BASE_URL = "https://api.{}/api/v2/downtime".format(DD_SITE)
@@ -49,8 +50,8 @@ def _resolve_monitor_id(identifier):
         return int(identifier)
 
     # Treat as a Synthetics public_id and look up its numeric monitor_id.
-    resp = requests.get(
-        "{}/{}".format(SYNTHETICS_URL, identifier), headers=_headers()
+    resp = dd_client.request(
+        "GET", "{}/{}".format(SYNTHETICS_URL, identifier), headers=_headers()
     )
     if not resp.ok:
         print(
@@ -80,7 +81,7 @@ def _find_existing_downtime(monitor_id):
     handling for very large accounts. Check response["meta"] for pagination
     cursors if you hit scale issues.
     """
-    resp = requests.get(BASE_URL, headers=_headers())
+    resp = dd_client.request("GET", BASE_URL, headers=_headers())
     resp.raise_for_status()
     downtimes = resp.json().get("data", [])
 
@@ -231,14 +232,15 @@ def setdowntime(
                 existing_id, monitor_id
             )
         )
-        resp = requests.patch(
+        resp = dd_client.request(
+            "PATCH",
             "{}/{}".format(BASE_URL, existing_id),
             headers=_headers(),
             json=payload,
         )
     else:
         print("  Creating new downtime for monitor {}".format(monitor_id))
-        resp = requests.post(BASE_URL, headers=_headers(), json=payload)
+        resp = dd_client.request("POST", BASE_URL, headers=_headers(), json=payload)
 
     if not resp.ok:
         print(
