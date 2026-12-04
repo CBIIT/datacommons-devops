@@ -1,0 +1,1551 @@
+{
+  "title": "Monitoring coverage and health",
+  "description": "Blind spots in the monitoring itself: tests and telemetry that report, tags that are missing, unexplained silence, private location health, ownership gaps, configuration changes and usage. Compare with the synthetic inventory for what should exist.",
+  "layout_type": "ordered",
+  "reflow_type": "fixed",
+  "notify_list": [],
+  "template_variables": [
+    {
+      "name": "application",
+      "prefix": "project",
+      "available_values": [],
+      "defaults": [
+        "*"
+      ]
+    },
+    {
+      "name": "env",
+      "prefix": "tier",
+      "available_values": [],
+      "defaults": [
+        "*"
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "definition": {
+        "type": "note",
+        "content": "**Is the monitoring itself working?** Datadog can show what reports data. It cannot know what should report. Compare these lists with the synthetic inventory, which records each journey as implemented, planned, not applicable or unknown. Coverage widgets look at the last 24 hours whatever the dashboard time range.",
+        "background_color": "gray",
+        "font_size": "14",
+        "text_align": "left",
+        "vertical_align": "center",
+        "show_tick": false,
+        "tick_pos": "50%",
+        "tick_edge": "left",
+        "has_padding": true
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 12,
+        "height": 2
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Expected versus implemented tests",
+        "background_color": "vivid_blue",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Tests reporting",
+              "title_size": "16",
+              "title_align": "left",
+              "autoscale": true,
+              "precision": 0,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:synthetics.test_runs{$application,$env} by {check_id}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "count_not_null(q)"
+                    }
+                  ]
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Applications with tests reporting",
+              "title_size": "16",
+              "title_align": "left",
+              "autoscale": true,
+              "precision": 0,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:synthetics.test_runs{$application,$env} by {project}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "count_not_null(q)"
+                    }
+                  ]
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 3,
+              "y": 0,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Tests without a project tag",
+              "title_size": "16",
+              "title_align": "left",
+              "autoscale": true,
+              "precision": 0,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:synthetics.test_runs{!project:*,$env} by {check_id}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "default_zero(count_not_null(q))"
+                    }
+                  ],
+                  "conditional_formats": [
+                    {
+                      "comparator": ">",
+                      "value": 0,
+                      "palette": "white_on_red"
+                    }
+                  ]
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Tests without a tier tag",
+              "title_size": "16",
+              "title_align": "left",
+              "autoscale": true,
+              "precision": 0,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:synthetics.test_runs{$application,!tier:*} by {check_id}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "default_zero(count_not_null(q))"
+                    }
+                  ],
+                  "conditional_formats": [
+                    {
+                      "comparator": ">",
+                      "value": 0,
+                      "palette": "white_on_red"
+                    }
+                  ]
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 9,
+              "y": 0,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "type": "query_table",
+              "title": "Implemented tests (reported in the last 24 hours)",
+              "title_size": "16",
+              "title_align": "left",
+              "has_search_bar": "auto",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "runs",
+                      "query": "sum:synthetics.test_runs{$application,$env} by {project,tier,check_id}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "ok",
+                      "query": "sum:synthetics.test_runs{$application,$env,status:success} by {project,tier,check_id}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "runs",
+                      "alias": "Runs"
+                    },
+                    {
+                      "formula": "runs - default_zero(ok)",
+                      "alias": "Failed",
+                      "conditional_formats": [
+                        {
+                          "comparator": ">",
+                          "value": 0,
+                          "palette": "white_on_red"
+                        }
+                      ]
+                    }
+                  ],
+                  "sort": {
+                    "count": 200,
+                    "order_by": [
+                      {
+                        "type": "formula",
+                        "index": 0,
+                        "order": "desc"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              },
+              "custom_links": [
+                {
+                  "label": "Open this test in Synthetics",
+                  "link": "/synthetics/details/{{check_id.value}}?from_ts={{timestamp_start}}&to_ts={{timestamp_end}}&live=false"
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 12,
+              "height": 5
+            }
+          },
+          {
+            "definition": {
+              "type": "query_table",
+              "title": "Tests missing a standard tag (runs in the last 24 hours)",
+              "title_size": "16",
+              "title_align": "left",
+              "has_search_bar": "auto",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "a",
+                      "query": "sum:synthetics.test_runs{!project:*,$env} by {check_id}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "e",
+                      "query": "sum:synthetics.test_runs{$application,!tier:*} by {check_id}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "a",
+                      "alias": "No project"
+                    },
+                    {
+                      "formula": "e",
+                      "alias": "No tier"
+                    }
+                  ],
+                  "sort": {
+                    "count": 200,
+                    "order_by": [
+                      {
+                        "type": "group",
+                        "name": "check_id",
+                        "order": "asc"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              },
+              "custom_links": [
+                {
+                  "label": "Open this test in Synthetics",
+                  "link": "/synthetics/details/{{check_id.value}}?from_ts={{timestamp_start}}&to_ts={{timestamp_end}}&live=false"
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 7,
+              "width": 6,
+              "height": 4
+            }
+          },
+          {
+            "definition": {
+              "type": "change",
+              "title": "Run volume against the previous day (-100% = stopped or paused)",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "query1",
+                      "query": "sum:synthetics.test_runs{$application,$env} by {project,check_id}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "day_before(query1)"
+                    },
+                    {
+                      "formula": "query1"
+                    }
+                  ],
+                  "change_type": "relative",
+                  "increase_good": true,
+                  "order_by": "change",
+                  "order_dir": "asc"
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 6,
+              "y": 7,
+              "width": 6,
+              "height": 4
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 12,
+        "height": 12
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Missing telemetry",
+        "background_color": "vivid_purple",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "note",
+              "content": "A blank cell means that source sent nothing for that row in the last 24 hours, or its data lacks the tag. Rows named N/A hold data without the tag. [Paused tests](/synthetics/tests?query=state%3Apaused) are intentional gaps and should match the inventory. The four lists at the bottom show AWS resources that have no `project` tag, which every other dashboard filter would hide.",
+              "background_color": "white",
+              "font_size": "14",
+              "text_align": "left",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "left",
+              "has_padding": true
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "type": "query_table",
+              "title": "Telemetry by application",
+              "title_size": "16",
+              "title_align": "left",
+              "has_search_bar": "auto",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "syn",
+                      "query": "sum:synthetics.test_runs{$application,$env} by {project}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "alb",
+                      "query": "sum:aws.applicationelb.request_count{$application,$env} by {project}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "ecs",
+                      "query": "sum:aws.ecs.service.running{$application,$env} by {project}",
+                      "aggregator": "last"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "fg",
+                      "query": "sum:ecs.fargate.cpu.usage{$application,$env} by {project}",
+                      "aggregator": "avg"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "rds",
+                      "query": "max:aws.rds.database_connections{$application,$env} by {project}",
+                      "aggregator": "max"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "es",
+                      "query": "min:aws.es.nodes{$application,$env} by {project}",
+                      "aggregator": "min"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "syn",
+                      "alias": "Synthetic runs"
+                    },
+                    {
+                      "formula": "alb",
+                      "alias": "Load balancer requests"
+                    },
+                    {
+                      "formula": "ecs",
+                      "alias": "ECS running tasks"
+                    },
+                    {
+                      "formula": "fg",
+                      "alias": "Agent sidecar CPU (any value = reporting)"
+                    },
+                    {
+                      "formula": "rds",
+                      "alias": "RDS peak connections"
+                    },
+                    {
+                      "formula": "es",
+                      "alias": "OpenSearch nodes"
+                    }
+                  ],
+                  "sort": {
+                    "count": 100,
+                    "order_by": [
+                      {
+                        "type": "group",
+                        "name": "project",
+                        "order": "asc"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              },
+              "custom_links": [
+                {
+                  "label": "Open application investigation",
+                  "link": "/dashboard/REPLACE_APP_DASHBOARD_ID?tpl_var_application={{project.value}}&tpl_var_env={{$env.value}}&from_ts={{timestamp_start}}&to_ts={{timestamp_end}}&live=true"
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 12,
+              "height": 4
+            }
+          },
+          {
+            "definition": {
+              "type": "query_table",
+              "title": "Telemetry by service",
+              "title_size": "16",
+              "title_align": "left",
+              "has_search_bar": "auto",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "apm",
+                      "query": "sum:trace.http.request.hits{env:$env.value} by {service}.as_count()",
+                      "aggregator": "sum"
+                    },
+                    {
+                      "data_source": "rum",
+                      "name": "rum",
+                      "indexes": [
+                        "*"
+                      ],
+                      "search": {
+                        "query": "@type:view env:$env.value -@session.type:synthetics"
+                      },
+                      "compute": {
+                        "aggregation": "count"
+                      },
+                      "group_by": [
+                        {
+                          "facet": "service",
+                          "limit": 100,
+                          "sort": {
+                            "aggregation": "count",
+                            "order": "desc"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "fg",
+                      "query": "sum:ecs.fargate.cpu.usage{$env} by {service}",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "apm",
+                      "alias": "APM requests"
+                    },
+                    {
+                      "formula": "rum",
+                      "alias": "RUM views"
+                    },
+                    {
+                      "formula": "fg",
+                      "alias": "Agent sidecar CPU (any value = reporting)"
+                    }
+                  ],
+                  "sort": {
+                    "count": 100,
+                    "order_by": [
+                      {
+                        "type": "group",
+                        "name": "service",
+                        "order": "asc"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 0,
+              "y": 6,
+              "width": 12,
+              "height": 4
+            }
+          },
+          {
+            "definition": {
+              "type": "toplist",
+              "title": "Untagged ECS services",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:aws.ecs.service.running{!project:*} by {clustername,servicename}",
+                      "aggregator": "last"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "limit": {
+                        "count": 25,
+                        "order": "desc"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "display": {
+                  "type": "stacked",
+                  "legend": "automatic"
+                }
+              },
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 0,
+              "y": 10,
+              "width": 3,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "toplist",
+              "title": "Untagged load balancers",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:aws.applicationelb.request_count{!project:*} by {loadbalancer}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "limit": {
+                        "count": 25,
+                        "order": "desc"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "display": {
+                  "type": "stacked",
+                  "legend": "automatic"
+                }
+              },
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 3,
+              "y": 10,
+              "width": 3,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "toplist",
+              "title": "Untagged RDS instances",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "max:aws.rds.database_connections{!project:*} by {dbinstanceidentifier}",
+                      "aggregator": "max"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "limit": {
+                        "count": 25,
+                        "order": "desc"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "display": {
+                  "type": "stacked",
+                  "legend": "automatic"
+                }
+              },
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 6,
+              "y": 10,
+              "width": 3,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "toplist",
+              "title": "Untagged OpenSearch domains",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "min:aws.es.nodes{!project:*} by {domainname}",
+                      "aggregator": "min"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "limit": {
+                        "count": 25,
+                        "order": "desc"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "display": {
+                  "type": "stacked",
+                  "legend": "automatic"
+                }
+              },
+              "time": {
+                "live_span": "1d"
+              }
+            },
+            "layout": {
+              "x": 9,
+              "y": 10,
+              "width": 3,
+              "height": 3
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 14,
+        "width": 12,
+        "height": 14
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Silence: planned or unexplained",
+        "background_color": "vivid_purple",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "note",
+              "content": "Missing data is a fault unless someone planned it. Record a planned shutdown as a Datadog downtime, so the monitor shows as muted here instead of as unexplained no data. [Downtimes](/monitors/downtimes)",
+              "background_color": "white",
+              "font_size": "14",
+              "text_align": "left",
+              "vertical_align": "center",
+              "show_tick": false,
+              "tick_pos": "50%",
+              "tick_edge": "left",
+              "has_padding": true
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 1
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "No data and not muted (unexplained)",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "(tag:$application OR scope:$application OR group:$application) (tag:$env OR scope:$env OR group:$env) group_status:\"no data\" muted:false",
+              "summary_type": "groups",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": true,
+              "show_priority": false,
+              "sort": "triggered,desc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 0,
+              "y": 1,
+              "width": 6,
+              "height": 4
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Muted monitors (planned shutdowns and downtimes)",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "(tag:$application OR scope:$application) (tag:$env OR scope:$env) muted:true",
+              "summary_type": "monitors",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": false,
+              "show_priority": false,
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 6,
+              "y": 1,
+              "width": 6,
+              "height": 4
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 28,
+        "width": 12,
+        "height": 6
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Private locations",
+        "background_color": "vivid_blue",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Workers running",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "min:synthetics.pl.worker.running{*} by {location_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "alias": "Workers"
+                    }
+                  ],
+                  "display_type": "line",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              }
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Free test slots",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "min:synthetics.pl.worker.remaining_slots{*} by {location_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "alias": "Remaining slots"
+                    }
+                  ],
+                  "display_type": "line",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              }
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Time to poll",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "max:synthetics.pl.time_to_poll{*} by {location_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "alias": "Time to poll"
+                    }
+                  ],
+                  "display_type": "line",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              }
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "query_value",
+              "title": "Outdated workers",
+              "title_size": "16",
+              "title_align": "left",
+              "autoscale": true,
+              "precision": 0,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:synthetics.pl.worker.outdated{*}",
+                      "aggregator": "last"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q"
+                    }
+                  ],
+                  "conditional_formats": [
+                    {
+                      "comparator": ">",
+                      "value": 0,
+                      "palette": "white_on_red"
+                    },
+                    {
+                      "comparator": "<=",
+                      "value": 0,
+                      "palette": "white_on_green"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 3,
+              "width": 3,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Private location monitors",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "\"Synthetic Private Locations\"",
+              "summary_type": "monitors",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": false,
+              "show_priority": false,
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 3,
+              "y": 3,
+              "width": 9,
+              "height": 3
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 34,
+        "width": 12,
+        "height": 7
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Ownership and runbooks",
+        "background_color": "vivid_pink",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Monitors without a project tag",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "NOT tag:project\\:*",
+              "summary_type": "monitors",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": false,
+              "show_priority": false,
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 4
+            }
+          },
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Monitors without a runbook link",
+              "title_size": "16",
+              "title_align": "left",
+              "query": "NOT message:runbook",
+              "summary_type": "monitors",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": false,
+              "show_priority": false,
+              "sort": "status,asc",
+              "count": 50,
+              "start": 0
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 4
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 41,
+        "width": 12,
+        "height": 5
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Configuration changes",
+        "background_color": "gray",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "list_stream",
+              "title": "Changes to monitors, dashboards and Synthetic tests (compare with version control)",
+              "title_size": "16",
+              "title_align": "left",
+              "requests": [
+                {
+                  "response_format": "event_list",
+                  "query": {
+                    "data_source": "audit_stream",
+                    "query_string": "@asset.type:(monitor OR dashboard OR synthetics_test) @action:(created OR modified OR deleted)"
+                  },
+                  "columns": [
+                    {
+                      "field": "timestamp",
+                      "width": "auto"
+                    },
+                    {
+                      "field": "@usr.email",
+                      "width": "auto"
+                    },
+                    {
+                      "field": "@evt.name",
+                      "width": "auto"
+                    },
+                    {
+                      "field": "@action",
+                      "width": "auto"
+                    },
+                    {
+                      "field": "@asset.type",
+                      "width": "auto"
+                    },
+                    {
+                      "field": "@asset.name",
+                      "width": "auto"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 4
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 46,
+        "width": 12,
+        "height": 5
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Usage and cost",
+        "background_color": "gray",
+        "show_title": true,
+        "widgets": [
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Synthetic test runs",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "api",
+                      "query": "sum:datadog.estimated_usage.synthetics.api_test_runs{*}.as_count()"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "browser",
+                      "query": "sum:datadog.estimated_usage.synthetics.browser_test_runs{*}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "api",
+                      "alias": "API test runs"
+                    },
+                    {
+                      "formula": "browser",
+                      "alias": "Browser test runs"
+                    }
+                  ],
+                  "display_type": "bars",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              }
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "RUM sessions",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:datadog.estimated_usage.rum.sessions{*}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "alias": "Sessions"
+                    }
+                  ],
+                  "display_type": "bars",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              }
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Fargate tasks: infrastructure and APM",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "infra",
+                      "query": "sum:datadog.estimated_usage.fargate_tasks{*}"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "apm",
+                      "query": "sum:datadog.estimated_usage.apm.fargate_tasks{*}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "infra",
+                      "alias": "Fargate tasks"
+                    },
+                    {
+                      "formula": "apm",
+                      "alias": "APM Fargate tasks"
+                    }
+                  ],
+                  "display_type": "line",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              }
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "APM ingested volume",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:datadog.estimated_usage.apm.ingested_bytes{*}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "alias": "Ingested bytes"
+                    }
+                  ],
+                  "display_type": "bars",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              }
+            },
+            "layout": {
+              "x": 0,
+              "y": 3,
+              "width": 6,
+              "height": 3
+            }
+          },
+          {
+            "definition": {
+              "type": "timeseries",
+              "title": "Custom metrics",
+              "title_size": "16",
+              "title_align": "left",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "legend_columns": [
+                "avg",
+                "max",
+                "value"
+              ],
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:datadog.estimated_usage.metrics.custom{*}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "formula": "q",
+                      "alias": "Indexed custom metrics"
+                    }
+                  ],
+                  "display_type": "line",
+                  "style": {
+                    "palette": "dog_classic",
+                    "line_type": "solid",
+                    "line_width": "normal"
+                  }
+                }
+              ],
+              "yaxis": {
+                "include_zero": true,
+                "scale": "linear",
+                "min": "auto",
+                "max": "auto"
+              }
+            },
+            "layout": {
+              "x": 6,
+              "y": 3,
+              "width": 6,
+              "height": 3
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 51,
+        "width": 12,
+        "height": 7
+      }
+    }
+  ]
+}
