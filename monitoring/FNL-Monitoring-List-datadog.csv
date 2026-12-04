@@ -1432,7 +1432,8 @@ CCDI Datasharing,Datasharing Hub,CCDI,Prod,About ODS,https://datasharing.cancer.
         'About the Office of Data Sharing'
     ],
     CHECKS: [
-        'About the NCI Office of Data Sharing (ODS)'
+        'About the NCI Office of Data Sharing (ODS)',
+        'Joe Flores-Toro, Ph.D.'
     ]
 };",,,,,Public
 CCDI DCC Federation API Server,DCC,CCDI,Dev,API Subject,https://dcc-dev.ccdi.cancer.gov/api/v1/subject,"var assert = require('assert');
