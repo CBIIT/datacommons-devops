@@ -208,7 +208,7 @@ def _parse_post_body(script):
 
 def setmonitor(project, tier, api, notification):
     monitor_name = dd_client.synthetic_test_name(project, tier, api["name"])
-    freq = dd_client.tick_every(tier, project)
+    freq = dd_client.tick_every(tier, project, api["name"])
     locations = dd_client.synthetics_location(api["location"])
 
     script = api["query"]
@@ -243,7 +243,7 @@ def setmonitor(project, tier, api, notification):
     # Pilot projects only: Content-Type and response-time checks from the
     # strategy's API checklist. Then, for any project, the success text from
     # Validation_Text and the error texts from the script.
-    assertions.extend(dd_client.pilot_api_assertions(project))
+    assertions.extend(dd_client.pilot_api_assertions(project, api["name"]))
     assertions.extend(dd_client.text_assertions(api))
     assertions.extend(_parse_error_texts(script))
 
@@ -267,7 +267,7 @@ def setmonitor(project, tier, api, notification):
         "options": {
             "tick_every": freq,
             "monitor_options": dd_client.synthetic_monitor_options(),
-            **dd_client.failure_options(project, tier),
+            **dd_client.failure_options(project, tier, api["name"]),
         },
         "status": "live",
         "tags": dd_client.synthetic_tags(project, tier, api["name"]),

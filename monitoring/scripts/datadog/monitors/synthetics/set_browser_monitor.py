@@ -699,7 +699,7 @@ def _success_and_error_steps(api, project):
     """
     steps = []
     success_text = (
-        (api.get("text") or "").strip() if dd_client.pilot_config(project) else ""
+        (api.get("text") or "").strip() if dd_client.pilot_config(project, api["name"]) else ""
     )
     api_check_script = (api.get("api_check_script") or "").strip()
 
@@ -748,7 +748,7 @@ def setmonitor(project, tier, api, notification):
 
     monitor_name = dd_client.synthetic_test_name(project, tier, api["name"])
 
-    freq = dd_client.tick_every(tier, project)
+    freq = dd_client.tick_every(tier, project, api["name"])
 
     locations = dd_client.synthetics_location(api["location"])
 
@@ -759,7 +759,7 @@ def setmonitor(project, tier, api, notification):
     # Pilot rows check Validation_Text in _success_and_error_steps instead
     # (exact text, 60 s), so it must not also trigger Mode B here.
     validation_text = (
-        "" if dd_client.pilot_config(project) else (api.get("text") or "").strip()
+        "" if dd_client.pilot_config(project, api["name"]) else (api.get("text") or "").strip()
     )
 
 
@@ -1059,7 +1059,7 @@ def setmonitor(project, tier, api, notification):
             # get one fast retry plus min_failure_duration. The failure-duration
             # rule means a real, persistent failure still alerts (after two
             # failed runs); the retry only absorbs a one-off blip.
-            **dd_client.failure_options(project, tier),
+            **dd_client.failure_options(project, tier, api["name"]),
 
         },
 

@@ -86,14 +86,18 @@ def synthetics_location(location= "private"):
     )
 
 
-# Projects piloting the Layered Monitoring Strategy (v2.6, Layer 1). Only the
-# projects listed here get the strategy's frequency, retry, failure duration,
-# tags and extra API assertions; every other project's tests are built
-# exactly as before. Add a project here once the pilot has been verified.
+# Tests piloting the Layered Monitoring Strategy (v2.6, Layer 1). Only the
+# projects listed here get the strategy's test names, frequency, retry, failure
+# duration, tags and extra API assertions; every other test is built exactly as
+# before. Adding a test here renames it, so delete the old one in Datadog.
 #
+# The key is the CSV Project_Acronym (lower case).
 #   app / team   values for the app: and team: tags
 #   services     CSV Endpoint_Name (lower case) -> service: tag value
 #                (an endpoint not listed gets "<app>-<endpoint name>")
+#   only_endpoints  optional: CSV Endpoint_Names (lower case) in the pilot. The
+#                project's other tests do not change. Leave it out to include
+#                the whole project.
 #
 # What each test checks comes from the CSV, for every project.
 STRATEGY_PILOT = {
@@ -108,6 +112,13 @@ STRATEGY_PILOT = {
             "api public virtual studies": "cbio-session",
         },
     },
+    "datasharing hub": {
+        "app": "datasharing-hub",
+        "display_name": "Datasharing Hub",
+        "team": "devops",
+        "services": {"about ods": "datasharing-hub-site"},
+        "only_endpoints": ["about ods"],
+    },
 }
 
 # Strategy L1: one fast retry ~5 s after a failure, then the test must keep
@@ -121,36 +132,42 @@ _PILOT_RETRY = {"count": 1, "interval": 5000}  # interval in ms
 _PILOT_RESPONSE_TIME_MS = 2000
 
 
-def pilot_config(project):
-    """The project's STRATEGY_PILOT entry, or None if it is not in the pilot."""
-    return STRATEGY_PILOT.get((project or "").strip().lower())
+def pilot_config(project, endpoint_name):
+    """The test's STRATEGY_PILOT entry, or None if the test is not in the pilot."""
+    config = STRATEGY_PILOT.get((project or "").strip().lower())
+    if not config:
+        return None
+    only = config.get("only_endpoints")
+    if only and (endpoint_name or "").strip().lower() not in only:
+        return None
+    return config
 
 
 def _pilot_tier_key(tier):
     return "prod" if tier.lower() == "prod" else "other"
 
 
-def tick_every(tier, project=None):
+def tick_every(tier, project, endpoint_name):
     """
     Synthetic-test run interval.
 
-    Pilot projects: 5 min in prod, 15 min elsewhere (strategy L1).
+    Pilot tests: 5 min in prod, 15 min elsewhere (strategy L1).
     Everyone else: 10 min in prod, 30 min elsewhere.
     """
-    if pilot_config(project):
+    if pilot_config(project, endpoint_name):
         return _PILOT_TICK[_pilot_tier_key(tier)]
     return 600 if tier.lower() == "prod" else 1800
 
 
-def failure_options(project, tier):
+def failure_options(project, tier, endpoint_name):
     """
-    Extra synthetic options for pilot projects: one fast retry plus
+    Extra synthetic options for pilot tests: one fast retry plus
     min_failure_duration of one run interval (5 min prod, 15 min lower
     tiers). The time counts from the first failed run, so the alert fires on
     the 2nd consecutive failed run and a single failed run never alerts.
-    Returns {} for non-pilot projects.
+    Returns {} for all other tests.
     """
-    if not pilot_config(project):
+    if not pilot_config(project, endpoint_name):
         return {}
     return {
         "retry": dict(_PILOT_RETRY),
@@ -188,12 +205,12 @@ def synthetic_test_name(project, tier, journey):
     Datadog name of a synthetic test. Tests are matched by exact name on every
     sync, so changing this creates new tests: delete the old ones first.
 
-    Pilot projects use '<App> - <journey> (<env>)', e.g.
+    Pilot tests use '<App> - <journey> (<env>)', e.g.
     'cBioPortal - API Cancer Types (prod)'. The environment is
     appended so the four tiers stay unique. Everyone else keeps
     '<PROJECT> <Tier> <journey> Monitor'.
     """
-    config = pilot_config(project)
+    config = pilot_config(project, journey)
     if not config:
         return "{} {} {} Monitor".format(project, tier, journey)
     app = config.get("display_name") or config["app"]
@@ -204,12 +221,12 @@ def synthetic_tags(project, tier, endpoint_name):
     """
     Tags for a synthetic test.
 
-    Pilot projects use the strategy's tag standard: service, env, app, team,
-    and tier:page (the test is allowed to notify -- every cBio test does
+    Pilot tests use the strategy's tag standard: service, env, app, team,
+    and tier:page (the test is allowed to notify -- every pilot test does
     today). Here tier: means notification tier, so the environment moves to
     env:. Everyone else keeps default_tags (project:, tier:<environment>).
     """
-    config = pilot_config(project)
+    config = pilot_config(project, endpoint_name)
     if not config:
         return default_tags(project, tier)
 
@@ -226,13 +243,13 @@ def synthetic_tags(project, tier, endpoint_name):
     ]
 
 
-def pilot_api_assertions(project):
+def pilot_api_assertions(project, endpoint_name):
     """
-    Assertions every API test of a pilot project gets, per the strategy's API
-    checklist. Empty for other projects. What the response must contain comes
+    Assertions every API test in the pilot gets, per the strategy's API
+    checklist. Empty for other tests. What the response must contain comes
     from the CSV (Endpoint_Query script and text_assertions).
     """
-    if not pilot_config(project):
+    if not pilot_config(project, endpoint_name):
         return []
     return [
         # A proxy/WAF HTML error page fails.

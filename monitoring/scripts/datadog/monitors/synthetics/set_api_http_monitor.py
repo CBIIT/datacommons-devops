@@ -16,7 +16,7 @@ from monitors import dd_client
 
 def setmonitor(project, tier, api, notification):
     monitor_name = dd_client.synthetic_test_name(project, tier, api["name"])
-    freq = dd_client.tick_every(tier, project)
+    freq = dd_client.tick_every(tier, project, api["name"])
     locations = dd_client.synthetics_location(api["location"])
 
     assertions = [
@@ -43,7 +43,7 @@ def setmonitor(project, tier, api, notification):
         "options": {
             "tick_every": freq,
             "monitor_options": dd_client.synthetic_monitor_options(),
-            **dd_client.failure_options(project, tier),
+            **dd_client.failure_options(project, tier, api["name"]),
         },
         "status": "live",
         "tags": dd_client.synthetic_tags(project, tier, api["name"]),
