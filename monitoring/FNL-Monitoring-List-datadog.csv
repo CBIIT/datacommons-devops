@@ -128,11 +128,13 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/studies?projection=DETAILE
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-prod-cbio,,,"const CONFIG = {
     STEPS: [
         'Continue (optional)',
-        'Datasets',
-        ""Open Pediatric Cancer (OpenPedCan) Project v15: //a[normalize-space()='Open Pediatric Cancer (OpenPedCan) Project v15']""
+        'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
+        'Explore Selected Studies'
     ],
     CHECKS: [
-        'HISTOLOGY'
+        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
     ],
     ERROR_TEXTS: [
         'Request has been terminated',
@@ -215,11 +217,13 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DET
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
     STEPS: [
         'Continue (optional)',
-        'Datasets',
-        ""Open Pediatric Cancer (OpenPedCan) Project v15: //a[normalize-space()='Open Pediatric Cancer (OpenPedCan) Project v15']""
+        'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
+        'Explore Selected Studies'
     ],
     CHECKS: [
-        'HISTOLOGY'
+        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
     ],
     ERROR_TEXTS: [
         'Request has been terminated',
@@ -301,11 +305,13 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETA
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
     STEPS: [
         'Continue (optional)',
-        'Datasets',
-        ""Open Pediatric Cancer (OpenPedCan) Project v15: //a[normalize-space()='Open Pediatric Cancer (OpenPedCan) Project v15']""
+        'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
+        'Explore Selected Studies'
     ],
     CHECKS: [
-        'HISTOLOGY'
+        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
     ],
     ERROR_TEXTS: [
         'Request has been terminated',
@@ -388,11 +394,13 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=D
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
     STEPS: [
         'Continue (optional)',
-        'Datasets',
-        ""Open Pediatric Cancer (OpenPedCan) Project v15: //a[normalize-space()='Open Pediatric Cancer (OpenPedCan) Project v15']""
+        'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
+        'Explore Selected Studies'
     ],
     CHECKS: [
-        'HISTOLOGY'
+        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
     ],
     ERROR_TEXTS: [
         'Request has been terminated',
