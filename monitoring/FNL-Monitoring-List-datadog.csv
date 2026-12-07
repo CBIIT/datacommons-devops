@@ -119,6 +119,9 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/studies?projection=DETAILE
 
   }
 );",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-prod-cbio,,,"const CONFIG = {
+    STEPS: [
+        'Continue (optional)'
+    ],
     ERROR_TEXTS: [
         'Request has been terminated',
         'Unsuccessful HTTP response',
@@ -206,6 +209,9 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DET
 
   }
 );",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    STEPS: [
+        'Continue (optional)'
+    ],
     ERROR_TEXTS: [
         'Request has been terminated',
         'Unsuccessful HTTP response',
@@ -292,6 +298,9 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETA
 
   }
 );",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    STEPS: [
+        'Continue (optional)'
+    ],
     ERROR_TEXTS: [
         'Request has been terminated',
         'Unsuccessful HTTP response',
@@ -379,6 +388,9 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=D
 
   }
 );",Pediatric Cancer Studies,Expand_Data_Commons-ccdi-subprod-cbio,,,"const CONFIG = {
+    STEPS: [
+        'Continue (optional)'
+    ],
     ERROR_TEXTS: [
         'Request has been terminated',
         'Unsuccessful HTTP response',

@@ -583,6 +583,7 @@ def _journey_steps(api):
             if optional:
                 step["allowFailure"] = True
                 step["isCritical"] = False
+                step["timeout"] = 15
             steps.append(step)
             checked = target.lower()
             continue
@@ -723,7 +724,13 @@ def _success_and_error_steps(api, project):
                        call fails. The page must not contain them; each
                        becomes its own step.
     """
-    steps = []
+    journey = _journey_steps(api)
+    # Optional steps at the start of STEPS (e.g. a popup's 'Continue') run
+    # first, so the popup is closed before the home page is checked.
+    popup = 0
+    while popup < len(journey) and journey[popup].get("allowFailure"):
+        popup += 1
+    steps = journey[:popup]
     success_text = (
         (api.get("text") or "").strip() if dd_client.pilot_config(project, api["name"]) else ""
     )
@@ -753,8 +760,8 @@ def _success_and_error_steps(api, project):
     if api_check_script:
         steps.append(_page_api_step(api_check_script))
 
-    # Home page checks come first, then the journey, then the error texts.
-    steps.extend(_journey_steps(api))
+    # Popup first, then the home page checks, the journey, the error texts.
+    steps.extend(journey[popup:])
 
     for text in _config_list(api.get("browser_query") or "", "ERROR_TEXTS"):
         steps.append(

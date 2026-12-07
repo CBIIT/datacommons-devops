@@ -56,7 +56,8 @@ Browser_Query. Each list can be left out.
            or "<step name>: <XPath>" when text alone is not enough. Pick a
            check text that is not on the page before the click, or it can pass
            too early. "(optional)" is for things like a popup that may not
-           appear.
+           appear. Optional lines at the start of STEPS run before the home
+           page checks (Validation_Text, Endpoint_Query), to close a popup.
   CHECKS   older form, still read: same as 'Check: ' lines at the end of
            STEPS.
   ERROR_TEXTS  texts that must NOT be on the page at the end.
