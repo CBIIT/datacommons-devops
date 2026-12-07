@@ -30,38 +30,69 @@ not case-sensitive.
             endpoints. Still worth setting explicitly.
 An unrecognised value stops the run so the CSV can be corrected.
 
-Success text: Validation_Text must be on the page (or in the API response).
+HOW TO ADD A TEST FOR ANY PROJECT: fill in the existing columns of one CSV
+row. No new columns and no Python changes are needed.
+  Project_Name, Project_Acronym, Program, Tier, Endpoint_Name
+                   which test this is. The Datadog test name is built from
+                   them, so keep them the same or a new test is created.
+  URL              the page or API to test.
+  Validation_Text  text that must be on the page (or in the API response)
+                   when it loaded its data, e.g. a heading built from API data.
+                   On a page with Browser_Query STEPS it can instead be a
+                   'Check: <text>' line in STEPS, which runs where it is
+                   written. If both have the same text, it is checked once.
+  Endpoint_Query   an $http script for an API test. On a row that also has
+                   Browser_Query or Validation_Text for a page, it becomes the
+                   page's API check instead (see 'Check: API' below).
+  Browser_Query    the user journey and page error texts (CONFIG below).
+  Slack_Channel    where alerts go. Location: Public or Private.
+Which test is made: Endpoint_Query alone -> API test; Browser_Query or
+Validation_Text on a page -> browser test; URL only -> simple HTTP test.
+An "SSL" test is added for the Prod row named Portal.
 
 Error text in an API response (optional, any project): add a line like this to
 the Endpoint_Query script for each text that must NOT be in the response.
   assert.ok(!response.body.includes('"error"'), 'Expected no error.');
 
 User journey and page error texts (optional, any project): put this in
-Browser_Query. Each list can be left out.
+Browser_Query. Each list can be left out. List names can be in any case.
   const CONFIG = {
       STEPS: [
           'Continue (optional)',
-          'Check: Explore Studies',
+          'Check: Home Page Heading',
           'Explore Studies',
           'Check: Study Name',
-          'Check: Table has rows: //table//tbody/tr'
+          'Check: Table has rows: //table//tbody/tr',
+          'Check: API'
       ],
       ERROR_TEXTS: [
           'Something went wrong'
       ]
   };
-  STEPS    the whole journey, run top to bottom. A line is clicked, by the
-           full text a user sees (upper/lower case does not matter). A line
-           starting with 'Check: ' is looked for, not clicked: the full text,
-           or "<step name>: <XPath>" when text alone is not enough. Pick a
-           check text that is not on the page before the click, or it can pass
-           too early. "(optional)" is for things like a popup that may not
-           appear. Optional lines at the start of STEPS run before the home
-           page checks (Validation_Text, Endpoint_Query), to close a popup.
+  STEPS    the whole journey, run top to bottom, in the order written.
+           'Explore Studies'   click it, by the full text a user sees
+                               (upper/lower case does not matter). The click
+                               itself waits for it and fails if it is not
+                               there, so no 'Check:' is needed before it.
+           'Check: Study Name' look for it, do not click it. Use it for
+                               things you do not click (a value, a chart, a
+                               heading). Pick a text that is not on the page
+                               before the click, or it can pass too early.
+           'Check: <step name>: <XPath>'  when text alone is not enough.
+           'Check: API'        run the row's Endpoint_Query API check here.
+                               Without it, the API check runs after STEPS.
+           '... (optional)'    the test goes on if it is not there, e.g. a
+                               popup. Optional lines at the start of STEPS
+                               run before the Validation_Text check.
+  ERROR_TEXTS  texts that must NOT be on the page at the end.
   CHECKS   older form, still read: same as 'Check: ' lines at the end of
            STEPS.
-  ERROR_TEXTS  texts that must NOT be on the page at the end.
+  Order in the test: reload, popup, Validation_Text, the rest of STEPS
+  (with 'Check: API' where it is written; without it, the API check runs
+  after STEPS), ERROR_TEXTS.
   Put a text that contains ' in double quotes. Do not add // comments.
+  An unknown list name (e.g. a typo like ERROR_TEXT) is skipped with a
+  WARNING in the run log, so check the log after adding a row.
 The test opens the row's URL. To add a journey to a site, add a NEW row with
 its own Endpoint_Name. Filling Browser_Query on an existing API-test row can
 change that test's type, which Datadog may reject, and a rejected test stops

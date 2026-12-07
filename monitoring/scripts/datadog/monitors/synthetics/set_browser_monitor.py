@@ -489,15 +489,55 @@ _OPTIONAL_RE = re.compile(r"\s*\(optional\)$", re.IGNORECASE)
 _JS_STRING_RE = re.compile(r"\s*(?:'([^']*)'|\"([^\"]*)\")\s*(,|(?=\]))")
 
 
+_CONFIG_LISTS = ("STEPS", "CHECKS", "ERROR_TEXTS")
+
+
+def _config_block(script):
+    """The text inside CONFIG = { ... } of a Browser_Query script, or ""."""
+    marker = _CONFIG_BLOCK_RE.search(script or "")
+    return (extract_balanced_braces(script, marker.end() - 1) if marker else None) or ""
+
+
+def uses_config_lists(script):
+    """True if Browser_Query has any of the STEPS / CHECKS / ERROR_TEXTS lists."""
+    return any(_config_list(script or "", key) for key in _CONFIG_LISTS)
+
+
+def unknown_config_lists(script):
+    """
+    List names in CONFIG that the script does not know, e.g. a typo such as
+    'STEP' or 'ERROR_TEXT'. They would be ignored, so the run warns about them.
+    """
+    block = re.sub(r"'[^']*'|\"[^\"]*\"", "''", _config_block(script))  # skip texts
+    names = re.findall(r"(?<![\w.])([A-Za-z_]\w*)\s*:\s*\[", block)
+    return [n for n in names if n.upper() not in _CONFIG_LISTS]
+
+
+def _browser_query_checks(api):
+    """
+    Lower-case texts of the 'Check:' lines in STEPS and the CHECKS entries.
+    Optional checks are left out: they may be skipped, so they do not replace
+    a required check.
+    """
+    script = api.get("browser_query") or ""
+    texts = []
+    for entry in _config_list(script, "STEPS"):
+        check = _STEP_CHECK_RE.match(entry)
+        if check and not _OPTIONAL_RE.search(entry):
+            texts.append(check.group("target"))
+    texts += [e for e in _config_list(script, "CHECKS") if not _OPTIONAL_RE.search(e)]
+    return [t.strip().lower() for t in texts]
+
+
 def _config_list(script, key):
     """
     The strings in CONFIG.<key>: ['...', "..."] of a Browser_Query script.
     [] if the key is not there. Stops the run if the list cannot be read, so a
     typo never drops checks silently.
     """
-    marker = _CONFIG_BLOCK_RE.search(script)
-    config = extract_balanced_braces(script, marker.end() - 1) if marker else None
-    start = re.search(r"(?<!\w)" + key + r"\s*:\s*\[", config or "")
+    config = _config_block(script)
+    # Upper/lower case of the list name does not matter: steps, Steps, STEPS.
+    start = re.search(r"(?<!\w)" + key + r"\s*:\s*\[", config, re.IGNORECASE)
     if not start:
         return []
     values = []
@@ -560,6 +600,8 @@ def _journey_steps(api):
               "Check: " in front means look for it, do not click it. Checks
               and clicks run in the order written, so one list can hold the
               whole journey: 'Check: X', 'X', 'Check: Y', 'Y', 'Check: Z'.
+              'Check: API' runs the row's Endpoint_Query API check at that
+              place (without it, the API check runs after the journey).
       CHECKS  optional, older form: same as "Check: " lines at the end of
               STEPS.
 
@@ -576,6 +618,16 @@ def _journey_steps(api):
         entry = _OPTIONAL_RE.sub("", entry)
 
         check = _STEP_CHECK_RE.match(entry)
+        if check and check.group("target").strip().lower() == "api":
+            # "Check: API" runs the row's Endpoint_Query API check here.
+            api_script = (api.get("api_check_script") or "").strip()
+            if api_script:
+                steps.append(_page_api_step(api_script))
+            else:
+                print("WARNING: {}: 'Check: API' in STEPS but the row has no "
+                      "Endpoint_Query API check; skipped.".format(api.get("name")))
+            checked = None
+            continue
         if check:
             target = check.group("target")
             # "Check: //xpath" has no step name of its own, so "Check" is used.
@@ -708,8 +760,9 @@ def _success_and_error_steps(api, project):
     after the main assertion. Blank cells add nothing, so rows without them
     are built exactly as before. Works for any project, in every tier.
 
-      Validation_Text  strategy pilot projects only (dd_client.STRATEGY_PILOT);
-                       other projects use it as described at the top of this
+      Validation_Text  strategy pilot projects (dd_client.STRATEGY_PILOT) and
+                       any row whose Browser_Query uses the CONFIG lists;
+                       other rows use it as described at the top of this
                        file (Mode A / Mode B). Plain text that only shows when the page loaded its
                        data from the backend (e.g. a name built from an API
                        response). An element whose own text is exactly this
@@ -731,10 +784,20 @@ def _success_and_error_steps(api, project):
     while popup < len(journey) and journey[popup].get("allowFailure"):
         popup += 1
     steps = journey[:popup]
+    # Any project that uses the CONFIG lists gets its Validation_Text checked
+    # here; older Browser_Query scripts keep using it in setmonitor (Mode A).
     success_text = (
-        (api.get("text") or "").strip() if dd_client.pilot_config(project, api["name"]) else ""
+        (api.get("text") or "").strip()
+        if dd_client.pilot_config(project, api["name"])
+        or uses_config_lists(api.get("browser_query"))
+        else ""
     )
     api_check_script = (api.get("api_check_script") or "").strip()
+
+    # The same text as a "Check:" line in Browser_Query: that line checks it
+    # where it is written, so Validation_Text is not checked a second time.
+    if success_text and success_text.lower() in _browser_query_checks(api):
+        success_text = ""
 
     if success_text:
         success_xpath = "(//*[text()[normalize-space()={}]])[1]".format(
@@ -757,11 +820,13 @@ def _success_and_error_steps(api, project):
             }
         )
 
-    if api_check_script:
-        steps.append(_page_api_step(api_check_script))
-
-    # Popup first, then the home page checks, the journey, the error texts.
+    # Popup first, then the home page check, the journey, the API check
+    # behind the page, the error texts. "Check: API" in STEPS puts the API
+    # check at that place in the journey instead.
     steps.extend(journey[popup:])
+
+    if api_check_script and not any(s.get("type") == "runApiTest" for s in journey):
+        steps.append(_page_api_step(api_check_script))
 
     for text in _config_list(api.get("browser_query") or "", "ERROR_TEXTS"):
         steps.append(
@@ -822,10 +887,14 @@ def setmonitor(project, tier, api, notification):
     steps = [_refresh_step()]
     csv_steps = _success_and_error_steps(api, project)
 
+    for name in unknown_config_lists(browser_query):
+        print(
+            "WARNING: {}: Browser_Query list '{}' is not known and was "
+            "skipped. Use STEPS or ERROR_TEXTS.".format(monitor_name, name)
+        )
+
     if parsed is None and csv_steps:
-        if browser_query and not any(
-            _config_list(browser_query, key) for key in ("STEPS", "CHECKS", "ERROR_TEXTS")
-        ):
+        if browser_query and not uses_config_lists(browser_query):
             print(
                 "WARNING: {}: Browser_Query was not understood and was "
                 "skipped.".format(monitor_name)
