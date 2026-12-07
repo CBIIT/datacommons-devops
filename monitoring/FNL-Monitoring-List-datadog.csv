@@ -123,7 +123,7 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/studies?projection=DETAILE
         'Continue (optional)',
         'Check: Pediatric Cancer Studies',
         'Datasets',
-        'Check: Reference',
+        ""Check: Reference column: //th[.//text()[normalize-space()='Reference']]"",
         'Check: API'
     ],
     ERROR_TEXTS: [
@@ -218,7 +218,7 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DET
         'Continue (optional)',
         'Check: Pediatric Cancer Studies',
         'Datasets',
-        'Check: Reference',
+        ""Check: Reference column: //th[.//text()[normalize-space()='Reference']]"",
         'Check: API'
     ],
     ERROR_TEXTS: [
@@ -312,7 +312,7 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETA
         'Continue (optional)',
         'Check: Pediatric Cancer Studies',
         'Datasets',
-        'Check: Reference',
+        ""Check: Reference column: //th[.//text()[normalize-space()='Reference']]"",
         'Check: API'
     ],
     ERROR_TEXTS: [
@@ -407,7 +407,7 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=D
         'Continue (optional)',
         'Check: Pediatric Cancer Studies',
         'Datasets',
-        'Check: Reference',
+        ""Check: Reference column: //th[.//text()[normalize-space()='Reference']]"",
         'Check: API'
     ],
     ERROR_TEXTS: [
