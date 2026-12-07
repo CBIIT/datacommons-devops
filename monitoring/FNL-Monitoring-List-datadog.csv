@@ -129,12 +129,10 @@ cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbiopo
     STEPS: [
         'Continue (optional)',
         'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
-        'Explore Selected Studies'
-    ],
-    CHECKS: [
-        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
-        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
-        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
+        'Explore Selected Studies',
+        ""Check: Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Check: Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Check: Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
     ],
     ERROR_TEXTS: [
         'Request has been terminated',
@@ -218,12 +216,10 @@ cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbiopor
     STEPS: [
         'Continue (optional)',
         'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
-        'Explore Selected Studies'
-    ],
-    CHECKS: [
-        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
-        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
-        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
+        'Explore Selected Studies',
+        ""Check: Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Check: Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Check: Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
     ],
     ERROR_TEXTS: [
         'Request has been terminated',
@@ -306,12 +302,10 @@ cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioport
     STEPS: [
         'Continue (optional)',
         'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
-        'Explore Selected Studies'
-    ],
-    CHECKS: [
-        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
-        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
-        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
+        'Explore Selected Studies',
+        ""Check: Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Check: Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Check: Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
     ],
     ERROR_TEXTS: [
         'Request has been terminated',
@@ -395,12 +389,10 @@ cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbiop
     STEPS: [
         'Continue (optional)',
         'NCI-COG Pediatric MATCH Precision Medicine Clinical Trial',
-        'Explore Selected Studies'
-    ],
-    CHECKS: [
-        ""Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
-        ""Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
-        ""Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
+        'Explore Selected Studies',
+        ""Check: Study page shows study name: //*[@data-test='study-view-header']//*[text()[normalize-space()='NCI-COG Pediatric MATCH Precision Medicine Clinical Trial']]"",
+        ""Check: Study has samples: //*[@data-test='selected-samples'][normalize-space()!='' and normalize-space()!='0']"",
+        ""Check: Chart is drawn: Sex at Birth: (//*[starts-with(@data-test, 'chart-container-')][.//*[text()[normalize-space()='Sex at Birth']]]//*[local-name()='svg']//*[local-name()='path'])[1]""
     ],
     ERROR_TEXTS: [
         'Request has been terminated',

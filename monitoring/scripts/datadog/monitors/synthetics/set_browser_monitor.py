@@ -483,6 +483,8 @@ def _click_step(name, xpath, timeout=30):
 # "<step name>: <XPath>" in a journey entry. The space after the colon is
 # required, so a plain URL is not mistaken for one.
 _NAMED_XPATH_RE = re.compile(r"^(?P<name>.*?):\s+(?P<xpath>\(*//.*)$")
+# "Check: <text>" in CONFIG.STEPS: look for it instead of clicking it.
+_STEP_CHECK_RE = re.compile(r"^Check:\s+(?P<target>.+)$", re.IGNORECASE)
 _OPTIONAL_RE = re.compile(r"\s*\(optional\)$", re.IGNORECASE)
 _JS_STRING_RE = re.compile(r"\s*(?:'([^']*)'|\"([^\"]*)\")\s*(,|(?=\]))")
 
@@ -537,6 +539,14 @@ def _journey_target(entry):
     )
 
 
+def _check_step(entry):
+    """Step that checks one entry is on the page."""
+    name, xpath = _journey_target(entry)
+    if name is None:
+        xpath = "({})[1]".format(xpath)
+    return _element_present_step(name or "Page shows: {}".format(entry), xpath)
+
+
 def _journey_steps(api):
     """
     Multistep user journey (strategy L1 work item 5), read from the CONFIG
@@ -547,24 +557,44 @@ def _journey_steps(api):
               or button (upper/lower case does not matter), or
               "<step name>: <XPath>". "(optional)" at the end means the test
               goes on if it is not there (e.g. a popup).
-      CHECKS  what must be on the page after the last click. Each entry is the
-              full text, or "<step name>: <XPath>".
+              "Check: " in front means look for it, do not click it. Checks
+              and clicks run in the order written, so one list can hold the
+              whole journey: 'Check: X', 'X', 'Check: Y', 'Y', 'Check: Z'.
+      CHECKS  optional, older form: same as "Check: " lines at the end of
+              STEPS.
 
     Between two clicks, a check confirms that the next thing to click is there
-    and not disabled, so a failure shows which action did not work.
+    and not disabled, so a failure shows which action did not work. It is
+    left out when the line before is "Check: " for the same thing.
     """
     script = api.get("browser_query") or ""
     steps = []
     clicked = False
+    checked = None
     for entry in _config_list(script, "STEPS"):
         optional = bool(_OPTIONAL_RE.search(entry))
         entry = _OPTIONAL_RE.sub("", entry)
+
+        check = _STEP_CHECK_RE.match(entry)
+        if check:
+            target = check.group("target")
+            # "Check: //xpath" has no step name of its own, so "Check" is used.
+            step = _check_step(entry if target.lstrip("(").startswith("//") else target)
+            if optional:
+                step["allowFailure"] = True
+                step["isCritical"] = False
+            steps.append(step)
+            checked = target.lower()
+            continue
+
         name, xpath = _journey_target(entry)
         if name is None:
             xpath = "({}{})[1]".format(xpath, _NOT_DISABLED)
         label = name or entry
 
-        if clicked and not optional:
+        # "Check: X" right before clicking X already checked it is there.
+        just_checked, checked = checked == entry.lower(), None
+        if clicked and not optional and not just_checked:
             steps.append(_element_present_step("Ready to click: {}".format(label), xpath))
         click = _click_step("Click: {}".format(label), xpath, timeout=15 if optional else 30)
         if optional:
@@ -574,11 +604,7 @@ def _journey_steps(api):
             clicked = True
         steps.append(click)
 
-    for entry in _config_list(script, "CHECKS"):
-        name, xpath = _journey_target(entry)
-        if name is None:
-            xpath = "({})[1]".format(xpath)
-        steps.append(_element_present_step(name or "Page shows: {}".format(entry), xpath))
+    steps.extend(_check_step(entry) for entry in _config_list(script, "CHECKS"))
     return steps
 
 

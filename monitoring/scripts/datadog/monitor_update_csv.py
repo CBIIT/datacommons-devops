@@ -37,26 +37,28 @@ the Endpoint_Query script for each text that must NOT be in the response.
   assert.ok(!response.body.includes('"error"'), 'Expected no error.');
 
 User journey and page error texts (optional, any project): put this in
-Browser_Query. Each of the three lists can be left out.
+Browser_Query. Each list can be left out.
   const CONFIG = {
       STEPS: [
           'Continue (optional)',
-          'Explore Studies'
-      ],
-      CHECKS: [
-          'Study Name',
-          'Table has rows: //table//tbody/tr'
+          'Check: Explore Studies',
+          'Explore Studies',
+          'Check: Study Name',
+          'Check: Table has rows: //table//tbody/tr'
       ],
       ERROR_TEXTS: [
           'Something went wrong'
       ]
   };
-  STEPS    what to click, in order, by the full text a user sees (upper/lower
-           case does not matter). "(optional)" is for things like a popup that
-           may not appear.
-  CHECKS   what must be on the page after the last click: the full text, or
-           "<step name>: <XPath>" when text alone is not enough. Pick something
-           that is not on the start page, or it can pass before the click.
+  STEPS    the whole journey, run top to bottom. A line is clicked, by the
+           full text a user sees (upper/lower case does not matter). A line
+           starting with 'Check: ' is looked for, not clicked: the full text,
+           or "<step name>: <XPath>" when text alone is not enough. Pick a
+           check text that is not on the page before the click, or it can pass
+           too early. "(optional)" is for things like a popup that may not
+           appear.
+  CHECKS   older form, still read: same as 'Check: ' lines at the end of
+           STEPS.
   ERROR_TEXTS  texts that must NOT be on the page at the end.
   Put a text that contains ' in double quotes. Do not add // comments.
 The test opens the row's URL. To add a journey to a site, add a NEW row with
