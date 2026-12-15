@@ -55,8 +55,8 @@ finds each text on the page (see monitors/synthetics/text_checks.py).
   Slack_Channel    where alerts go. Location: Public or Private.
 
 A text to check in Validation_Text can be:
-  plain text        an element showing it. Exact text first, then an element
-                    that contains it; upper/lower case does not matter.
+  plain text        a shown element whose text contains it; upper/lower
+                    case does not matter. A click needs the exact text.
   Number: <label>   the number next to <label> is not 0
                     ("Number: samples" for "1,168 samples").
   Chart: <title>    a chart titled <title> is drawn.
@@ -64,13 +64,12 @@ A text to check in Validation_Text can be:
 Do not use | or > inside a text.
 
 How the script finds a text: anywhere in the page body, including iframes,
-the banner, menus, footer, open dropdowns, chart labels, text split over
-several tags, and an element's alt / aria-label / title / placeholder /
-value (icon buttons, images, inputs). Copies in common hidden places (a
-closed dropdown, a mobile-only menu, hidden elements) are skipped while a
-shown one exists. For a click, a link or button is preferred over a heading
-with the same words, and the test first waits up to 15 s for it ("Ready to
-click"). Not found: text drawn in an image or canvas.
+the banner, menus, footer, open dropdowns, chart labels, and an element's
+alt / aria-label / title / placeholder / value (icon buttons, images,
+inputs). Copies in common hidden places (a closed dropdown, a mobile-only
+menu, hidden elements) are skipped. Before a click, the test waits up to
+15 s for a link or button with the text ("Ready to click"). Not found:
+text split over several tags (type one part of it) or drawn in an image.
 
 Example (cBioPortal Portal):
   Click_Steps      Continue (optional) | Datasets

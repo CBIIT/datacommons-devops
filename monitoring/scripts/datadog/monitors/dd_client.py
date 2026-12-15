@@ -82,13 +82,20 @@ def _is_rejection(status):
 
 
 def _error_detail(response):
-    """Datadog's reason for an error, from the response body."""
+    """
+    Datadog's reason for an error, from the response body. A long message
+    (e.g. one that repeats a whole step) is cut in the middle, so its start
+    and its end, where Datadog says what is wrong, are both shown.
+    """
     try:
         body = response.json()
         errors = body.get("errors") if isinstance(body, dict) else None
-        return "; ".join(str(e) for e in errors) if errors else json.dumps(body)[:2000]
+        text = "; ".join(str(e) for e in errors) if errors else json.dumps(body)
     except ValueError:
-        return (response.text or "")[:2000]
+        text = response.text or ""
+    if len(text) > 900:
+        text = "{} ... [{} characters cut] ... {}".format(text[:300], len(text) - 900, text[-600:])
+    return text
 
 
 def create(url, payload, find_existing, id_key):
