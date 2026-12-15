@@ -42,10 +42,11 @@ finds each text on the page (see monitors/synthetics/text_checks.py).
                    "(optional)" = the test goes on if it is not there
                    (a popup). Optional clicks do not open a new page.
   Validation_Text  ONLY the texts that MUST be shown, split by |.
-                   ">" = go to the page the next click opens:
-                     Pediatric Cancer Studies > Reference | API
-                   The first group is the first page; after each click the
-                   next group is checked. "> >" = no check after a click.
+                   Texts are checked on the first page. Write
+                   "After <click>:" before the texts to check after that
+                   click (the click name as in Click_Steps):
+                     Pediatric Cancer Studies | After Datasets: Reference | API
+                   A click with no checks after it needs no label.
                    API test: each text must be in the response.
   Error_Text       ONLY the texts that must NOT be shown, split by |.
                    Page: checked at the end. API / URL-only: not in response.
@@ -61,7 +62,7 @@ A text to check in Validation_Text can be:
                     ("Number: samples" for "1,168 samples").
   Chart: <title>    a chart titled <title> is drawn.
   API               run the Endpoint_Query API check here.
-Do not use | or > inside a text.
+Do not use | inside a text.
 
 How the script finds a text: anywhere in the page body, including iframes,
 the banner, menus, footer, open dropdowns, chart labels, and an element's
@@ -73,14 +74,15 @@ text split over several tags (type one part of it) or drawn in an image.
 
 Example (cBioPortal Portal):
   Click_Steps      Continue (optional) | Datasets
-  Validation_Text  Pediatric Cancer Studies > Reference | API
+  Validation_Text  Pediatric Cancer Studies | After Datasets: Reference | API
   Error_Text       Request has been terminated | Unsuccessful HTTP response
 Runs: Click Continue (if shown) -> Pediatric Cancer Studies shown -> Click
 Datasets -> Reference shown -> API check -> error texts not shown.
 
-Example (Datasharing Hub About ODS, no check on the first two pages):
+Example (Datasharing Hub About ODS, checks only after the last click):
   Click_Steps      Continue (optional) | About | About the Office of Data Sharing
-  Validation_Text  > > About the NCI Office of Data Sharing (ODS) | Joe Flores-Toro, Ph.D.
+  Validation_Text  After About the Office of Data Sharing: About the NCI
+                   Office of Data Sharing (ODS) | Joe Flores-Toro, Ph.D.
 
 Which test is made: Endpoint_Query alone -> API test; Click_Steps,
 Validation_Text or Browser_Query on a page -> browser test; URL only ->

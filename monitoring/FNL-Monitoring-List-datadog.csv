@@ -118,8 +118,8 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/studies?projection=DETAILE
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies > Reference | API,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,Pediatric Cancer Studies > > NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Number: samples | Chart: Sex at Birth,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
+);",Pediatric Cancer Studies | After Datasets: Reference | API,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,Pediatric Cancer Studies | After Explore Selected Studies: NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Number: samples | Chart: Sex at Birth,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Cancer Types,https://cbioportal-api.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
@@ -179,8 +179,8 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DET
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies > Reference | API,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,Pediatric Cancer Studies > > NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Number: samples | Chart: Sex at Birth,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
+);",Pediatric Cancer Studies | After Datasets: Reference | API,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,Pediatric Cancer Studies | After Explore Selected Studies: NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Number: samples | Chart: Sex at Birth,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Cancer Types,https://cbioportal-api-dev.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
@@ -239,8 +239,8 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETA
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies > Reference | API,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,Pediatric Cancer Studies > > NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Number: samples | Chart: Sex at Birth,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
+);",Pediatric Cancer Studies | After Datasets: Reference | API,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,Pediatric Cancer Studies | After Explore Selected Studies: NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Number: samples | Chart: Sex at Birth,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Cancer Types,https://cbioportal-api-qa.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
@@ -300,8 +300,8 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=D
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies > Reference | API,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,Pediatric Cancer Studies > > NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Number: samples | Chart: Sex at Birth,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
+);",Pediatric Cancer Studies | After Datasets: Reference | API,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,Pediatric Cancer Studies | After Explore Selected Studies: NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Number: samples | Chart: Sex at Birth,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Cancer Types,https://cbioportal-api-stage.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
@@ -1313,7 +1313,7 @@ $http.get('https://studycatalog.cancer.gov/service/ping',
   }
 );""",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public,,
 CCDI Datasharing,Datasharing Hub,CCDI,Prod,Portal,https://datasharing.cancer.gov/post/Data/cancer-data-resources/,,,Expand_Data_Commons-ccdi-datasharing-prod,,,,,,,,Public,,
-CCDI Datasharing,Datasharing Hub,CCDI,Prod,About ODS,https://datasharing.cancer.gov/,,"> > About the NCI Office of Data Sharing (ODS) | Joe Flores-Toro, Ph.D.",Expand_Data_Commons-ccdi-datasharing-prod,,,,,,,,Public,,Continue (optional) | About | About the Office of Data Sharing
+CCDI Datasharing,Datasharing Hub,CCDI,Prod,About ODS,https://datasharing.cancer.gov/,,"After About the Office of Data Sharing: About the NCI Office of Data Sharing (ODS) | Joe Flores-Toro, Ph.D.",Expand_Data_Commons-ccdi-datasharing-prod,,,,,,,,Public,,Continue (optional) | About | About the Office of Data Sharing
 CCDI DCC Federation API Server,DCC,CCDI,Dev,API Subject,https://dcc-dev.ccdi.cancer.gov/api/v1/subject,"var assert = require('assert');
 
 $http.get('https://dcc-dev.ccdi.cancer.gov/api/v1/subject',

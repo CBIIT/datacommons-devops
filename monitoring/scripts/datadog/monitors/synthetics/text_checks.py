@@ -6,12 +6,13 @@ CSV columns used (all optional, any project):
   Click_Steps      ONLY the clicks, in order, split by |
                      Continue (optional) | Datasets
   Validation_Text  ONLY the texts that must be shown, split by |.
-                   ">" moves to the page the next click opens (clicks
-                   marked (optional) do not count). Leave a page empty
-                   with "> >" when a click needs no check after it.
-                     Pediatric Cancer Studies > Reference | API
+                   Texts are checked on the first page, until an
+                   "After <click>:" label; the texts from there are checked
+                   after that click (until the next label):
+                     Pediatric Cancer Studies | After Datasets: Reference | API
                    = "Pediatric Cancer Studies" on the first page, then
                      after the click on Datasets: "Reference" and the API.
+                   A click with no checks after it needs no label.
   Error_Text       ONLY the texts that must NOT be shown, split by |
 
 A text to check can be:
@@ -169,14 +170,45 @@ def parse_click_steps(value):
     return out
 
 
-def parse_validation(value):
+_AFTER_RE = re.compile(r"^after\s+", re.IGNORECASE)
+
+
+def parse_validation(value, clicks):
     """
-    Validation_Text cell -> one list of texts per page: [first page, page
-    after click 1, page after click 2, ...] (optional clicks do not count).
-      "Pediatric Cancer Studies > Reference | API"
-      -> [["Pediatric Cancer Studies"], ["Reference", "API"]]
+    Validation_Text cell -> (texts for the first page,
+                             {click number: texts checked after it},
+                             "After" labels that name no click).
+    `clicks` are the Click_Steps texts, in order.
+      "Pediatric Cancer Studies | After Datasets: Reference | API"
+      with clicks ["Continue", "Datasets"]
+      -> (["Pediatric Cancer Studies"], {1: ["Reference", "API"]}, [])
     """
-    return [split(page, "|") for page in (value or "").split(">")]
+    first, after, unknown = [], {}, []
+    target, last = first, -1
+    for item in split(value, "|"):
+        label = _AFTER_RE.match(item)
+        if label:
+            rest = item[label.end():]
+            # The longest click name the label starts with, then ":". A
+            # click repeated in Click_Steps: the next one after the last label.
+            found = None
+            for i, click in enumerate(clicks):
+                head = rest[: len(click)]
+                tail = rest[len(click):].lstrip()
+                if i > last and head.lower() == click.lower() and tail.startswith(":"):
+                    if found is None or len(click) > len(clicks[found]):
+                        found = i
+            if found is not None:
+                last = found
+                target = after.setdefault(found, [])
+                item = rest[len(clicks[found]):].lstrip()[1:].strip()
+            elif ":" in rest:
+                unknown.append(rest.split(":", 1)[0].strip())
+                target = []  # its texts have no click to follow; skipped
+                item = rest.split(":", 1)[1].strip()
+        if item:
+            target.append(item)
+    return first, after, unknown
 
 
 def is_api(text):
