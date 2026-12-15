@@ -233,6 +233,16 @@ def main(argv):
             _slack_channels(input_url)
         )
 
+    # Tests Datadog refused were skipped so the rest could run; fail now so
+    # the workflow shows red and lists them with Datadog's reason.
+    if dd_client.REJECTED:
+        print()
+        print("{} test(s) were rejected by Datadog and NOT updated:".format(
+            len(dd_client.REJECTED)))
+        for line in dd_client.REJECTED:
+            print("  - " + line)
+        sys.exit(1)
+
 
 def _slack_channels(input_url):
     """Unique, non-empty Slack_Channel values from the CSV, in file order."""

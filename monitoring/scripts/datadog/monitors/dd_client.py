@@ -67,6 +67,30 @@ def request(method, url, **kwargs):
         delay *= 2
 
 
+# Tests Datadog refused (HTTP 4xx other than 429): bad test settings, which
+# sending them again cannot fix. The run goes on with the other tests and
+# fails at the end with this list (see monitor_update_csv.main).
+REJECTED = []
+
+
+class Rejected(Exception):
+    """Datadog refused a test's settings (HTTP 4xx, not 429)."""
+
+
+def _is_rejection(status):
+    return status is not None and 400 <= status < 500 and status != 429
+
+
+def _error_detail(response):
+    """Datadog's reason for an error, from the response body."""
+    try:
+        body = response.json()
+        errors = body.get("errors") if isinstance(body, dict) else None
+        return "; ".join(str(e) for e in errors) if errors else json.dumps(body)[:2000]
+    except ValueError:
+        return (response.text or "")[:2000]
+
+
 def create(url, payload, find_existing, id_key):
     """
     Create a test or monitor and return its id. After an error where Datadog
@@ -81,6 +105,8 @@ def create(url, payload, find_existing, id_key):
             return response.json().get(id_key)
         except requests.exceptions.RequestException as e:
             status = e.response.status_code if e.response is not None else None
+            if _is_rejection(status):
+                raise Rejected("{} ({})".format(e, _error_detail(e.response)))
             if status is None:
                 unclear = isinstance(
                     e, (requests.exceptions.ConnectionError, requests.exceptions.Timeout))
@@ -500,6 +526,9 @@ def upsert_synthetic_test(public_id, test_type, payload):
             )
             response.raise_for_status()
         except requests.exceptions.RequestException as e:
+            status = e.response.status_code if e.response is not None else None
+            if _is_rejection(status):
+                raise Rejected("{} ({})".format(e, _error_detail(e.response)))
             raise SystemExit(e)
         return public_id
     else:
@@ -519,7 +548,14 @@ def upsert_and_report(monitor_name, test_type, payload):
     else:
         print("{} not found, creating.".format(monitor_name))
 
-    public_id = upsert_synthetic_test(public_id, test_type, payload)
+    try:
+        public_id = upsert_synthetic_test(public_id, test_type, payload)
+    except Rejected as e:
+        # Sending the same settings again gets the same answer, so it is not
+        # retried: report why, skip this test, and go on with the others.
+        print("ERROR: Datadog rejected {}, skipped: {}".format(monitor_name, e))
+        REJECTED.append("{}: {}".format(monitor_name, e))
+        return None
     print("{} upserted (public_id: {}).".format(monitor_name, public_id))
     return public_id
 
