@@ -135,6 +135,7 @@ from urllib.parse import urlparse
 
 from monitors import dd_client
 
+from monitors.synthetics import text_checks
 from monitors.synthetics.script_parsing import extract_balanced_braces
 from monitors.synthetics.set_api_multistep_monitor import (
     _parse_post_body,
@@ -583,8 +584,8 @@ def _check_step(entry):
     """Step that checks one entry is on the page."""
     name, xpath = _journey_target(entry)
     if name is None:
-        xpath = "({})[1]".format(xpath)
-    return _element_present_step(name or "Page shows: {}".format(entry), xpath)
+        return text_checks.check_step(entry)
+    return _element_present_step(name, xpath)
 
 
 def _journey_steps(api):
@@ -673,7 +674,7 @@ def page_api_script(api):
     _, url = _parse_request(script)
     if not url:
         return ""
-    if api.get("browser_query"):
+    if api.get("browser_query") or api.get("click_steps"):
         return script
     if api.get("text") and urlparse(url).hostname != urlparse(api["url"]).hostname:
         return script
@@ -760,14 +761,16 @@ def _success_and_error_steps(api, project):
     after the main assertion. Blank cells add nothing, so rows without them
     are built exactly as before. Works for any project, in every tier.
 
-      Validation_Text  strategy pilot projects (dd_client.STRATEGY_PILOT) and
-                       any row whose Browser_Query uses the CONFIG lists;
-                       other rows use it as described at the top of this
-                       file (Mode A / Mode B). Plain text that only shows when the page loaded its
-                       data from the backend (e.g. a name built from an API
-                       response). An element whose own text is exactly this
-                       must be present within 60 s. The XPath is built here,
-                       so the CSV holds text only.
+      Click_Steps      the clicks, in order (text_checks.parse_click_steps).
+      Validation_Text  texts separated by "|" that must be shown within 60 s,
+                       ">" = the page the next click opens
+                       (text_checks.parse_validation). Used for strategy
+                       pilot projects, rows whose Browser_Query uses the
+                       CONFIG lists, and page rows using the text columns
+                       (uses_text_columns). Other rows use it as described at
+                       the top of this file (Mode A / Mode B).
+      Error_Text       texts separated by "|" that must NOT be on the page,
+                       added after CONFIG.ERROR_TEXTS (each text once).
       Endpoint_Query   $http script for the API call the page's data comes
                        from (see page_api_script). It becomes an HTTP step;
                        the URL and every check are read from the script.
@@ -777,69 +780,100 @@ def _success_and_error_steps(api, project):
                        call fails. The page must not contain them; each
                        becomes its own step.
     """
-    journey = _journey_steps(api)
-    # Optional steps at the start of STEPS (e.g. a popup's 'Continue') run
-    # first, so the popup is closed before the home page is checked.
-    popup = 0
-    while popup < len(journey) and journey[popup].get("allowFailure"):
-        popup += 1
-    steps = journey[:popup]
-    # Any project that uses the CONFIG lists gets its Validation_Text checked
-    # here; older Browser_Query scripts keep using it in setmonitor (Mode A).
-    success_text = (
-        (api.get("text") or "").strip()
-        if dd_client.pilot_config(project, api["name"])
-        or uses_config_lists(api.get("browser_query"))
-        else ""
-    )
     api_check_script = (api.get("api_check_script") or "").strip()
 
-    # The same text as a "Check:" line in Browser_Query: that line checks it
-    # where it is written, so Validation_Text is not checked a second time.
-    if success_text and success_text.lower() in _browser_query_checks(api):
-        success_text = ""
+    def check_or_api(text):
+        """A check step, or the page API check for the word API."""
+        if text_checks.is_api(text):
+            if api_check_script:
+                return _page_api_step(api_check_script)
+            print("WARNING: {}: 'API' given but the row has no Endpoint_Query "
+                  "API check; skipped.".format(api.get("name")))
+            return None
+        return text_checks.check_step(text)
 
-    if success_text:
-        success_xpath = "(//*[text()[normalize-space()={}]])[1]".format(
-            _xpath_string_literal(success_text)
-        )
-        steps.append(
-            {
-                "name": "Success element present",
-                "type": "assertElementPresent",
-                "timeout": 60,
-                "isCritical": True,
-                "params": {
-                    "element": {
-                        "userLocator": {
-                            "failTestOnCannotLocate": True,
-                            "values": [{"type": "xpath", "value": success_xpath}],
-                        },
-                    },
-                },
-            }
-        )
+    # Validation_Text: the texts to check, one group per page (">" = the page
+    # the next click opens). Used by any project that uses the new columns or
+    # CONFIG lists; older rows keep their Mode A / Mode B check.
+    use_text = (
+        dd_client.pilot_config(project, api["name"])
+        or uses_config_lists(api.get("browser_query"))
+        or uses_text_columns(api)
+    )
+    pages = text_checks.parse_validation(api.get("text")) if use_text else [[]]
+    # A text that is also a "Check:" line in Browser_Query is checked there,
+    # where it is written, not a second time here.
+    already = _browser_query_checks(api)
+    pages[0] = [t for t in pages[0] if t.lower() not in already]
 
-    # Popup first, then the home page check, the journey, the API check
-    # behind the page, the error texts. "Check: API" in STEPS puts the API
-    # check at that place in the journey instead.
-    steps.extend(journey[popup:])
+    # Click_Steps: the clicks only. Optional clicks at the start (a popup's
+    # 'Continue') run before the first page is checked; after each other
+    # click, the next Validation_Text page is checked.
+    click_list = text_checks.parse_click_steps(api.get("click_steps"))
+    if ">" in (api.get("click_steps") or ""):
+        print("WARNING: {}: Click_Steps should hold clicks only; put the texts "
+              "to check in Validation_Text (\">\" there = next page).".format(api.get("name")))
+    steps = []
+    while click_list and click_list[0][1]:
+        steps.append(text_checks.click_step(click_list.pop(0)[0], optional=True))
+    journey = _journey_steps(api)
 
-    if api_check_script and not any(s.get("type") == "runApiTest" for s in journey):
+    def lead(seq):
+        n = 0
+        while (
+            n < len(seq)
+            and seq[n].get("allowFailure")
+            and not seq[n]["name"].startswith("Ready to click")
+        ):
+            n += 1
+        return n
+    steps += journey[: lead(journey)]
+    journey = journey[lead(journey):]
+
+    steps += [check_or_api(t) for t in pages[0]]
+    clicks, page = [], 0
+    for text, optional in click_list:
+        if not optional:
+            clicks.append(text_checks.ready_step(text))
+        clicks.append(text_checks.click_step(text, optional))
+        if not optional:
+            page += 1
+            if page < len(pages):
+                clicks += [check_or_api(t) for t in pages[page]]
+    if len(pages) > page + 1:
+        print("WARNING: {}: Validation_Text has {} pages (split by \">\") but "
+              "Click_Steps has {} clicks that open a page; the texts after "
+              "the last click were skipped.".format(api.get("name"), len(pages), page))
+    steps = [x for x in steps + clicks + journey if x]
+
+    # The API check runs where "API" / "Check: API" put it, else here.
+    if api_check_script and not any(x.get("type") == "runApiTest" for x in steps):
         steps.append(_page_api_step(api_check_script))
 
-    for text in _config_list(api.get("browser_query") or "", "ERROR_TEXTS"):
-        steps.append(
-            {
-                "name": "Error text not shown: {}".format(text),
-                "type": "assertPageLacks",
-                "timeout": 10,
-                "isCritical": True,
-                "params": {"value": text},
-            }
-        )
+    errors = _config_list(api.get("browser_query") or "", "ERROR_TEXTS")
+    errors += dd_client.split_texts(api.get("error_text"))
+    for text in dict.fromkeys(errors):  # each text once, in order
+        steps.append(text_checks.error_step(text))
 
     return steps
+
+
+def uses_text_columns(api):
+    """
+    True for a page row without Browser_Query that uses the text columns in
+    the newer way: several Validation_Text texts ("|"), or an Error_Text.
+    Older rows with one Validation_Text keep their Mode B check unchanged.
+    """
+    if (api.get("browser_query") or "").strip():
+        return False
+    if (api.get("click_steps") or "").strip():
+        return True
+    text = api.get("text") or ""
+    return (
+        bool(dd_client.split_texts(api.get("error_text")))
+        or len(dd_client.split_texts(text)) > 1
+        or ">" in text
+    )
 
 
 def setmonitor(project, tier, api, notification):
@@ -868,7 +902,7 @@ def setmonitor(project, tier, api, notification):
 
         parsed = _parse_browser_check(browser_query)  # Mode A
 
-    elif validation_text:
+    elif validation_text and not uses_text_columns(api):
 
         parsed = _default_browser_check(api["url"], validation_text)  # Mode B
 

@@ -30,29 +30,68 @@ not case-sensitive.
             endpoints. Still worth setting explicitly.
 An unrecognised value stops the run so the CSV can be corrected.
 
-HOW TO ADD A TEST FOR ANY PROJECT: fill in the existing columns of one CSV
-row. No new columns and no Python changes are needed.
+HOW TO ADD A TEST FOR ANY PROJECT: fill in the columns of one CSV row with
+plain text. No XPath, no code and no Python changes are needed: the script
+finds each text on the page (see monitors/synthetics/text_checks.py).
   Project_Name, Project_Acronym, Program, Tier, Endpoint_Name
                    which test this is. The Datadog test name is built from
                    them, so keep them the same or a new test is created.
   URL              the page or API to test.
-  Validation_Text  text that must be on the page (or in the API response)
-                   when it loaded its data, e.g. a heading built from API data.
-                   On a page with Browser_Query STEPS it can instead be a
-                   'Check: <text>' line in STEPS, which runs where it is
-                   written. If both have the same text, it is checked once.
-  Endpoint_Query   an $http script for an API test. On a row that also has
-                   Browser_Query or Validation_Text for a page, it becomes the
-                   page's API check instead (see 'Check: API' below).
-  Browser_Query    the user journey and page error texts (CONFIG below).
+  Click_Steps      ONLY the clicks a user makes, in order, split by |.
+                     Continue (optional) | Datasets
+                   "(optional)" = the test goes on if it is not there
+                   (a popup). Optional clicks do not open a new page.
+  Validation_Text  ONLY the texts that MUST be shown, split by |.
+                   ">" = go to the page the next click opens:
+                     Pediatric Cancer Studies > Reference | API
+                   The first group is the first page; after each click the
+                   next group is checked. "> >" = no check after a click.
+                   API test: each text must be in the response.
+  Error_Text       ONLY the texts that must NOT be shown, split by |.
+                   Page: checked at the end. API / URL-only: not in response.
+  Endpoint_Query   an $http script for an API test. On a page row it is the
+                   page's API check; write "API" in Validation_Text to
+                   choose when it runs (else it runs after the clicks).
   Slack_Channel    where alerts go. Location: Public or Private.
-Which test is made: Endpoint_Query alone -> API test; Browser_Query or
-Validation_Text on a page -> browser test; URL only -> simple HTTP test.
-An "SSL" test is added for the Prod row named Portal.
 
-Error text in an API response (optional, any project): add a line like this to
-the Endpoint_Query script for each text that must NOT be in the response.
-  assert.ok(!response.body.includes('"error"'), 'Expected no error.');
+A text to check in Validation_Text can be:
+  plain text        an element showing it. Exact text first, then an element
+                    that contains it; upper/lower case does not matter.
+  Number: <label>   the number next to <label> is not 0
+                    ("Number: samples" for "1,168 samples").
+  Chart: <title>    a chart titled <title> is drawn.
+  API               run the Endpoint_Query API check here.
+Do not use | or > inside a text.
+
+How the script finds a text: anywhere in the page body, including iframes,
+the banner, menus, footer, open dropdowns, chart labels, text split over
+several tags, and an element's alt / aria-label / title / placeholder /
+value (icon buttons, images, inputs). Copies in common hidden places (a
+closed dropdown, a mobile-only menu, hidden elements) are skipped while a
+shown one exists. For a click, a link or button is preferred over a heading
+with the same words, and the test first waits up to 15 s for it ("Ready to
+click"). Not found: text drawn in an image or canvas.
+
+Example (cBioPortal Portal):
+  Click_Steps      Continue (optional) | Datasets
+  Validation_Text  Pediatric Cancer Studies > Reference | API
+  Error_Text       Request has been terminated | Unsuccessful HTTP response
+Runs: Click Continue (if shown) -> Pediatric Cancer Studies shown -> Click
+Datasets -> Reference shown -> API check -> error texts not shown.
+
+Example (Datasharing Hub About ODS, no check on the first two pages):
+  Click_Steps      Continue (optional) | About | About the Office of Data Sharing
+  Validation_Text  > > About the NCI Office of Data Sharing (ODS) | Joe Flores-Toro, Ph.D.
+
+Which test is made: Endpoint_Query alone -> API test; Click_Steps,
+Validation_Text or Browser_Query on a page -> browser test; URL only ->
+simple HTTP test (Error_Text alone keeps it a simple HTTP test).
+An "SSL" test is added for the Prod row named Portal.
+(An older row with ONE Validation_Text and nothing else keeps its original
+single-element check.)
+
+OLDER FORMAT, still read: Browser_Query with a CONFIG block. New rows should
+use the columns above instead.
 
 User journey and page error texts (optional, any project): put this in
 Browser_Query. Each list can be left out. List names can be in any case.
@@ -400,6 +439,9 @@ def setSynthetics(input_url):
                 "query": row["Endpoint_Query"],
                 "browser_query": row["Browser_Query"],
                 "text": row["Validation_Text"],
+                # Optional column; older copies of the CSV do not have it.
+                "error_text": row.get("Error_Text") or "",
+                "click_steps": row.get("Click_Steps") or "",
             }
             # On a web page row, an Endpoint_Query script checks the API behind
             # the page. It becomes a step in the browser test instead of an
@@ -415,6 +457,7 @@ def setSynthetics(input_url):
                 monitor_id = set_api_multistep_monitor.setmonitor(project, tier, api, notification)
             elif (
                 api["browser_query"]
+                or api["click_steps"]
                 or api["text"]
                 or api["api_check_script"]
             ):

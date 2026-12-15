@@ -246,6 +246,12 @@ def setmonitor(project, tier, api, notification):
     assertions.extend(dd_client.pilot_api_assertions(project, api["name"]))
     assertions.extend(dd_client.text_assertions(api))
     assertions.extend(_parse_error_texts(script))
+    # The same check from Error_Text and from the script is kept once.
+    seen = set()
+    assertions = [
+        a for a in assertions
+        if not (repr(sorted(a.items())) in seen or seen.add(repr(sorted(a.items()))))
+    ]
 
     payload = {
         "config": {

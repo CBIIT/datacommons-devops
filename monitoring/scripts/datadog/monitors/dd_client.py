@@ -343,13 +343,23 @@ def split_texts(value):
 
 def text_assertions(api):
     """
-    API-test body checks from the CSV's Validation_Text: each text (separated
-    by "|") must be in the response body. Error texts come from the
-    Endpoint_Query script (set_api_multistep_monitor._parse_error_texts).
+    API-test body checks from the CSV text columns, separated by "|":
+      Validation_Text  each text must be in the response body
+      Error_Text       each text must NOT be in the response body
+    More error texts can also come from the Endpoint_Query script
+    (set_api_multistep_monitor._parse_error_texts).
     """
     return [
         {"type": "body", "operator": "contains", "target": text}
         for text in split_texts(api.get("text"))
+    ] + error_text_assertions(api)
+
+
+def error_text_assertions(api):
+    """Body checks from Error_Text: each text must NOT be in the response."""
+    return [
+        {"type": "body", "operator": "doesNotContain", "target": text}
+        for text in split_texts(api.get("error_text"))
     ]
 
 
