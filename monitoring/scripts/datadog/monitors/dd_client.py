@@ -130,10 +130,29 @@ def synthetic_monitor_options():
 
 def default_tags(project, tier):
     """The project/tier tag pair every monitor is tagged with."""
+    # Tag values can't contain spaces (e.g. project "Datasharing Hub" ->
+    # "datasharing-hub"); Datadog rejects such tags with a 400.
     return [
-        "project:{}".format(project.lower()),
-        "tier:{}".format(tier.lower()),
+        "project:{}".format(_tag_value(project)),
+        "tier:{}".format(_tag_value(tier)),
     ]
+
+
+def _tag_value(value):
+    """Lower-case a tag value and replace whitespace runs with '-'."""
+    return "-".join((value or "").strip().lower().split())
+
+
+def _raise_for_status_verbose(response):
+    """raise_for_status(), but the error also carries Datadog's response body
+    (which says exactly which field was rejected on a 400)."""
+    try:
+        response.raise_for_status()
+    except requests.exceptions.HTTPError as e:
+        raise requests.exceptions.HTTPError(
+            "{} -- Datadog response: {}".format(e, response.text[:1000]),
+            response=response,
+        )
 
 
 def dd_app_base():
@@ -271,7 +290,7 @@ def upsert_synthetic_test(public_id, test_type, payload):
                 headers=h,
                 data=json.dumps(payload),
             )
-            response.raise_for_status()
+            _raise_for_status_verbose(response)
         except requests.exceptions.RequestException as e:
             raise SystemExit(e)
         return public_id
@@ -285,7 +304,7 @@ def upsert_synthetic_test(public_id, test_type, payload):
                 headers=h,
                 data=json.dumps(payload),
             )
-            response.raise_for_status()
+            _raise_for_status_verbose(response)
         except requests.exceptions.RequestException as e:
             raise SystemExit(e)
         return response.json().get("public_id")
