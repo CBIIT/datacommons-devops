@@ -251,6 +251,37 @@ def build_synthetic_alert_message(monitor_name, endpoint, notification):
     }
 
 
+def _delete_synthetic_test(public_id):
+    try:
+        response = _request_with_retry(
+            "POST",
+            "{}/api/v1/synthetics/tests/delete".format(dd_api_base()),
+            headers=headers(),
+            data=json.dumps({"public_ids": [public_id]}),
+        )
+        _raise_for_status_verbose(response)
+    except requests.exceptions.RequestException as e:
+        raise SystemExit(e)
+
+
+def _find_synthetic_test_with_type(name):
+    """Return (public_id, type) of the test named *name*, or (None, None)."""
+    try:
+        response = _request_with_retry(
+            "GET",
+            "{}/api/v1/synthetics/tests".format(dd_api_base()),
+            headers=headers(),
+        )
+        response.raise_for_status()
+    except requests.exceptions.RequestException as e:
+        raise SystemExit(e)
+
+    for test in response.json().get("tests", []):
+        if test.get("name") == name:
+            return test.get("public_id"), test.get("type")
+    return None, None
+
+
 def find_synthetic_test(name):
     """
     Return the public_id of an existing DataDog synthetic test whose name
@@ -315,7 +346,20 @@ def upsert_and_report(monitor_name, test_type, payload):
     Find-or-create + upsert + status prints, shared by every synthetic
     monitor module's setmonitor(). Returns the public_id.
     """
-    public_id = find_synthetic_test(monitor_name)
+    public_id, existing_type = _find_synthetic_test_with_type(monitor_name)
+    if public_id and existing_type and existing_type != test_type:
+        # Datadog refuses to change a test's type in place ("Modifying test
+        # type is not allowed: api -> browser"), e.g. when a CSV row gains a
+        # Validation_Text and moves from an HTTP check to a browser test.
+        # Delete the old test and recreate it under the same name.
+        print(
+            "{} exists as a '{}' test but the CSV now calls for '{}'; "
+            "deleting {} and recreating it.".format(
+                monitor_name, existing_type, test_type, public_id
+            )
+        )
+        _delete_synthetic_test(public_id)
+        public_id = None
     if public_id:
         print("{} already exists, updating with latest configuration.".format(monitor_name))
     else:
