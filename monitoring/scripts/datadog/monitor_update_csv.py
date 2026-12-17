@@ -358,13 +358,15 @@ def setSynthetics(input_url):
                 # body-contains check can't be trusted) → DD browser test
                 monitor_id = set_browser_monitor.setmonitor(project, tier, api, notification)
                 if tier.lower() == "prod" and api["name"].lower() == "portal":
-                    ssl_id = set_ssl_monitor.setmonitor(project, tier, api, notification)
-                    _maybe_set_downtime(row, ssl_id, label + " ssl")
+                    # Staged cert tests (30d / 20d / 7d) -- one downtime each
+                    for ssl_id in set_ssl_monitor.setmonitor(project, tier, api, notification):
+                        _maybe_set_downtime(row, ssl_id, label + " ssl")
             elif tier.lower() == "prod" and api["name"].lower() == "portal":
                 # Prod portal with no script/validation text: HTTP check + SSL certificate check
                 monitor_id = set_api_http_monitor.setmonitor(project, tier, api, notification)
-                ssl_id = set_ssl_monitor.setmonitor(project, tier, api, notification)
-                _maybe_set_downtime(row, ssl_id, label + " ssl")
+                # Staged cert tests (30d / 20d / 7d) -- one downtime each
+                for ssl_id in set_ssl_monitor.setmonitor(project, tier, api, notification):
+                    _maybe_set_downtime(row, ssl_id, label + " ssl")
             else:
                 # All other endpoints: simple HTTP availability check
                 monitor_id = set_api_http_monitor.setmonitor(project, tier, api, notification)
