@@ -38,25 +38,37 @@ import re
 # Datadog refuses very long locators (a 20,000-character XPath was rejected;
 # the older ~300-character ones were accepted), so every XPath here is kept
 # short: one expression, no repeated copies. MAX_LOCATOR is a safety check.
-MAX_LOCATOR = 600
+MAX_LOCATOR = 1000
 
-# A copy in a common hidden place (hidden attribute, display:none, closed
-# dropdown, screen-reader text, mobile-only menu) is skipped. A page can
-# have the same text more than once, and Datadog fails on an invisible
-# element. "hidden" / "d-none" classes are not used: Tailwind / Bootstrap
-# write "hidden md:flex" for things that ARE shown at desktop size.
+# A copy in a common hidden place is skipped. A page can have the same text
+# more than once, and Datadog fails on an invisible element. Hidden means:
+#   hidden / aria-hidden="true" / style "display: none"
+#   a CLOSED dropdown: class dropdown-menu, unless it or its parent is
+#     open ("show" / "open", Bootstrap)
+#   a CLOSED section: class Collapse-hidden (Material UI accordion)
+#   class sr-only (screen readers only)
+#   a class starting with "mobile" (mobile-only menu; Datadog runs at laptop
+#     size). Not "[&_.mobile]:hidden", which hides the mobile copy instead.
+#   class "invisible", or sm: / md: / lg: / xl:hidden (Tailwind: hidden at
+#     laptop size). Plain "hidden" is not used: "hidden md:flex" IS shown.
 NOT_HIDDEN = (
     "[not(ancestor-or-self::*[@hidden or @aria-hidden='true' or contains(@style,'display: none')"
-    " or contains(@class,'dropdown-menu') or contains(@class,'obile')])]"  # mobile / Mobile
+    " or contains(@class,'dropdown-menu') and not(contains(concat(@class,../@class),'show')"
+    " or contains(../@class,'open')) or contains(@class,'Collapse-hidden')"
+    " or contains(@class,'sr-only') or contains(concat(' ',@class),' mobile')"
+    " or contains(concat(' ',@class,' '),' invisible ')"
+    # sm/md/lg/xl and the d of "hidden" become #, so one test covers all four.
+    " or contains(translate(concat(' ',@class),'smdlgx','######'),' ##:hi##en')])]"
 )
 # Skips buttons and links that are still greyed out.
 NOT_DISABLED = "[not(ancestor-or-self::*[@disabled or @aria-disabled='true'])]"
 # Something a user can click: a link, button, label or an element marked as
-# clickable, itself or up to 2 levels above the text.
-CLICKABLE = (
-    "[ancestor-or-self::*[position()<4][self::a or self::button or self::label"
-    " or @role or @onclick or @tabindex]]"
+# clickable. CLICKABLE: the element itself or up to 2 levels above it.
+_CLICK_SELF = (
+    "self::a or self::button or self::label or @onclick or @tabindex"
+    " or @role[contains('|button|link|menuitem|tab|checkbox|',concat('|',.,'|'))]"
 )
+CLICKABLE = "[ancestor-or-self::*[position()<4][{}]]".format(_CLICK_SELF)
 
 _OPTIONAL_RE = re.compile(r"\s*\(optional\)\s*$", re.IGNORECASE)
 _NUMBER_RE = re.compile(r"^number:\s*(?P<label>.+)$", re.IGNORECASE)
@@ -117,12 +129,22 @@ def text_xpath(text):
 
 def click_xpath(text):
     """
-    The element to click for `text`: exact text, shown, not greyed out, the
-    first one on the page. The "Ready to click" step before it waits until a
-    clickable copy (link, button) is there, so a footer heading or body text
-    with the same words that loads first is not taken.
+    The element to click for `text`: the first shown, not greyed out element
+    whose own text is exactly `text`, then the nearest link or button around
+    it (up to 2 levels up), else the element itself. The text is often in a
+    tiny inner <span> that Datadog calls invisible; the button is not.
+    The "Ready to click" step before it waits until that link or button is
+    there, so a footer heading with the same words that loads first is not
+    taken.
     """
-    return _short("({})[1]".format(_body(_match(text), NOT_HIDDEN, NOT_DISABLED)), text)
+    base = "({})[1]".format(_body(_match(text), NOT_HIDDEN, NOT_DISABLED))
+    # Self and clickable ancestors, in page order (outer first, self last):
+    # the one just before self is the nearest clickable; alone, it is self.
+    return _short(
+        "({}/ancestor-or-self::*[position()<4][{} or position()=1])"
+        "[position()=last()-1 or last()=1]".format(base, _CLICK_SELF),
+        text,
+    )
 
 
 def number_xpath(label):
@@ -141,11 +163,15 @@ def number_xpath(label):
 
 
 def chart_xpath(title):
-    """A chart titled `title` that is drawn: an svg with shapes near the title."""
+    """
+    A chart titled `title` that is drawn: the nearest element around the
+    title (up to 3 levels up) that holds an svg, and that svg has shapes.
+    """
+    svg = ".//*[local-name()='svg']"
     return _short(
-        "({}/ancestor-or-self::*[position()<5][.//*[local-name()='svg']//*"
-        "[local-name()='path' or local-name()='rect' or local-name()='circle']])[1]".format(
-            _body(_match(title, exact=False))
+        "({}/ancestor-or-self::*[position()<5][{}])[last()][{}//*[local-name()='path'"
+        " or local-name()='rect' or local-name()='circle']]".format(
+            _body(_match(title, exact=False)), svg, svg
         ),
         title,
     )
@@ -251,19 +277,22 @@ def check_step(text):
 
 def ready_step(text):
     """
-    Optional wait (up to 15 s) for a shown, clickable element with `text`
-    before a click. A page can load a footer heading or body text with the
-    same words before its menu, and the click must not take that one. The
-    test goes on if none appears (some sites make plain text clickable).
+    Optional wait (up to 15 s) for the link or button with `text` before a
+    click (the nearest one around the text, which has a real size). A page
+    can load a footer heading or body text with the same words before its
+    menu, and the click must not take that one. The test goes on if none
+    appears (some sites make plain text clickable).
     """
-    xpath = _body(_match(text), NOT_HIDDEN, NOT_DISABLED, CLICKABLE)
+    xpath = "({}/ancestor-or-self::*[position()<4][{}])[last()]".format(
+        _body(_match(text), NOT_HIDDEN, NOT_DISABLED), _CLICK_SELF
+    )
     return {
         "name": "Ready to click: {}".format(text),
         "type": "assertElementPresent",
         "timeout": 15,
         "isCritical": False,
         "allowFailure": True,
-        "params": {"element": _locator(_short("({})[1]".format(xpath), text))},
+        "params": {"element": _locator(_short(xpath, text))},
     }
 
 
