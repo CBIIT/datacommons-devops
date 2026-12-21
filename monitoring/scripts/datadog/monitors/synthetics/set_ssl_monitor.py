@@ -34,10 +34,13 @@ one "renewed certificate detected" notification no matter how many stages
 were alerting. The 20d and 7d stages put their @-handles inside
 {{#is_alert}} only, so their own recoveries notify nobody.
 
-Tests run every 6 hours. That only affects how quickly a renewal is
-detected (and the reminders stop); it does not add notifications, because
-the 30d/20d stages never renotify and the 7d stage renotifies on a fixed
-24-hour interval regardless of how often it runs.
+Tests run once a day (same as the New Relic EVERY_DAY period). A renewal
+is therefore detected, and the reminders stop, within 24 hours of the new
+certificate going live.
+
+No downtimes are applied to these tests (the caller skips them): an
+expiring certificate is not something a maintenance window should hide,
+and a recurring downtime could swallow the daily final-week reminder.
 
 Created only for Prod Portal endpoints (caller decides when to invoke this).
 """
@@ -47,12 +50,12 @@ from urllib.parse import urlparse
 from monitors import dd_client
 
 
-TICK_EVERY = 6 * 3600  # seconds; how often the certificate is checked
+TICK_EVERY = 86400  # seconds; check the certificate once a day
 DAILY_MINUTES = 24 * 60  # renotify interval for the final-week reminders
 
 # (days threshold, name suffix, renotify interval in minutes or None, notify on recovery)
 # The 30d stage keeps the original monitor name so the existing test is
-# updated in place (keeps its history and any downtime attached to it).
+# updated in place (keeps its history).
 STAGES = (
     (30, "", None, True),
     (20, " - 20 Days", None, False),
@@ -203,9 +206,10 @@ def setmonitor(project, tier, api, notification):
             "options": {
                 "tick_every": TICK_EVERY,
                 "monitor_options": _monitor_options(renotify),
-                # Retry transient failures before alerting, so a lone
-                # network/handshake blip from the probing location does not
-                # fire a false alert even when the certificate is valid.
+                # Retry transient failures before alerting. These checks run
+                # only once a day from a single location, so without retries
+                # a lone network/handshake blip would fire a false alert even
+                # when the certificate is valid.
                 "retry": {"count": 2, "interval": 5000},  # interval in ms
             },
             "status": "live",
