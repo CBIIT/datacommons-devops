@@ -45,7 +45,8 @@ MAX_LOCATOR = 1000
 #   hidden / aria-hidden="true" / style "display: none"
 #   a CLOSED dropdown: class dropdown-menu, unless it or its parent is
 #     open ("show" / "open", Bootstrap)
-#   a CLOSED section: class Collapse-hidden (Material UI accordion)
+#   a CLOSED section: class Collapse-hidden (Material UI accordion), or a
+#     tab that is not open: class hiddenByPosition (moved off screen, cBio)
 #   class sr-only (screen readers only)
 #   a class starting with "mobile" (mobile-only menu; Datadog runs at laptop
 #     size). Not "[&_.mobile]:hidden", which hides the mobile copy instead.
@@ -55,6 +56,7 @@ NOT_HIDDEN = (
     "[not(ancestor-or-self::*[@hidden or @aria-hidden='true' or contains(@style,'display: none')"
     " or contains(@class,'dropdown-menu') and not(contains(concat(@class,../@class),'show')"
     " or contains(../@class,'open')) or contains(@class,'Collapse-hidden')"
+    " or contains(@class,'hiddenByPosition')"
     " or contains(@class,'sr-only') or contains(concat(' ',@class),' mobile')"
     " or contains(concat(' ',@class,' '),' invisible ')"
     # sm/md/lg/xl and the d of "hidden" become #, so one test covers all four.
