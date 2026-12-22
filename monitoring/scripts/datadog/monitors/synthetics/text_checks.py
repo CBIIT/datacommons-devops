@@ -7,20 +7,17 @@ CSV columns used (all optional, any project):
                      Continue (optional) | Datasets
   Validation_Text  ONLY the texts that must be shown, split by |.
                    Texts are checked on the first page, until an
-                   "After <click>:" label; the texts from there are checked
+                   "After(<click>):" label; the texts from there are checked
                    after that click (until the next label):
-                     Pediatric Cancer Studies | After Datasets: Reference | API
+                     Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
                    = "Pediatric Cancer Studies" on the first page, then
-                     after the click on Datasets: "Reference" and the API.
+                     after the click on Datasets: "Reference" and the Endpoint_Query API check.
                    A click with no checks after it needs no label.
   Error_Text       ONLY the texts that must NOT be shown, split by |
 
 A text to check can be:
   plain text          an element showing it (upper/lower case ignored)
-  Number: <label>     the number next to <label> is shown and is not 0,
-                      e.g. "Number: samples" for "1,168 samples"
-  Chart: <title>      a chart titled <title> is drawn
-  API                 run the row's Endpoint_Query API check at this point
+  Endpoint_query()    run the row's Endpoint_Query API check at this point
 
 Where the text can be: anywhere in the page body, including iframes, the
 banner, menus, footer, open dropdowns, chart labels, and the alt /
@@ -73,8 +70,6 @@ _CLICK_SELF = (
 CLICKABLE = "[ancestor-or-self::*[position()<4][{}]]".format(_CLICK_SELF)
 
 _OPTIONAL_RE = re.compile(r"\s*\(optional\)\s*$", re.IGNORECASE)
-_NUMBER_RE = re.compile(r"^number:\s*(?P<label>.+)$", re.IGNORECASE)
-_CHART_RE = re.compile(r"^chart:\s*(?P<title>.+)$", re.IGNORECASE)
 
 
 def _literal(text):
@@ -149,36 +144,6 @@ def click_xpath(text):
     )
 
 
-def number_xpath(label):
-    """
-    The label `label` with a number next to it that is not 0: the element just
-    before or after the label, or a number in the label's own short text
-    ("1,168 samples", "Samples: 1168").
-    """
-    num = "[translate(.,'0123456789,.','')='' and translate(.,'0,. ','')!='']"
-    own = "[text()[translate(.,'123456789','')!=. and string-length(normalize-space())<{}]]".format(
-        len(label) + 20
-    )
-    return _short("({b}[preceding-sibling::*[1]{n} or following-sibling::*[1]{n} or self::*{o}])[1]".format(
-        b=_body(_match(label, exact=False), NOT_HIDDEN), n=num, o=own
-    ), label)
-
-
-def chart_xpath(title):
-    """
-    A chart titled `title` that is drawn: the nearest element around the
-    title (up to 3 levels up) that holds an svg, and that svg has shapes.
-    """
-    svg = ".//*[local-name()='svg']"
-    return _short(
-        "({}/ancestor-or-self::*[position()<5][{}])[last()][{}//*[local-name()='path'"
-        " or local-name()='rect' or local-name()='circle']]".format(
-            _body(_match(title, exact=False)), svg, svg
-        ),
-        title,
-    )
-
-
 def split(value, sep="|"):
     """A cell split on `sep` into its non-blank, trimmed parts."""
     return [t.strip() for t in (value or "").split(sep) if t.strip()]
@@ -198,61 +163,68 @@ def parse_click_steps(value):
     return out
 
 
-_AFTER_RE = re.compile(r"^after\s+", re.IGNORECASE)
+# "After(<click>):" at the start of a Validation_Text item.
+_AFTER_RE = re.compile(r"^after\s*\(", re.IGNORECASE)
+_AFTER_END_RE = re.compile(r"^\s*\)\s*:")
 
 
 def parse_validation(value, clicks):
     """
     Validation_Text cell -> (texts for the first page,
                              {click number: texts checked after it},
-                             "After" labels that name no click).
+                             "After(...)" labels that name no click).
     `clicks` are the Click_Steps texts, in order.
-      "Pediatric Cancer Studies | After Datasets: Reference | API"
+      "Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()"
       with clicks ["Continue", "Datasets"]
-      -> (["Pediatric Cancer Studies"], {1: ["Reference", "API"]}, [])
+      -> (["Pediatric Cancer Studies"], {1: ["Reference", "Endpoint_query()"]}, [])
     """
     first, after, unknown = [], {}, []
     target, last = first, -1
     for item in split(value, "|"):
         label = _AFTER_RE.match(item)
         if label:
-            rest = item[label.end():]
-            # The longest click name the label starts with, then ":". A
-            # click repeated in Click_Steps: the next one after the last label.
-            found = None
+            rest = item[label.end():].lstrip()
+            # The click name inside the brackets, as in Click_Steps; spaces
+            # before or after it are ignored. The longest name wins (a name
+            # may hold its own brackets). A click repeated in Click_Steps: the next
+            # one after the last label.
+            found, end = None, None
             for i, click in enumerate(clicks):
-                head = rest[: len(click)]
-                tail = rest[len(click):].lstrip()
-                if i > last and head.lower() == click.lower() and tail.startswith(":"):
+                close = _AFTER_END_RE.match(rest[len(click):])
+                if i > last and rest[: len(click)].lower() == click.lower() and close:
                     if found is None or len(click) > len(clicks[found]):
-                        found = i
+                        found, end = i, len(click) + close.end()
             if found is not None:
                 last = found
                 target = after.setdefault(found, [])
-                item = rest[len(clicks[found]):].lstrip()[1:].strip()
-            elif ":" in rest:
-                unknown.append(rest.split(":", 1)[0].strip())
-                target = []  # its texts have no click to follow; skipped
-                item = rest.split(":", 1)[1].strip()
+                item = rest[end:].strip()
+            else:
+                close = re.search(r"\)\s*:", rest)
+                if close:
+                    unknown.append(rest[: close.start()].strip())
+                    target = []  # its texts have no click to follow; skipped
+                    item = rest[close.end():].strip()
         if item:
             target.append(item)
     return first, after, unknown
 
 
+def is_after_label(text):
+    """True if a Validation_Text item starts with After(...)."""
+    return bool(_AFTER_RE.match(text.strip()))
+
+
+API_KEYWORD = "endpoint_query()"
+
+
 def is_api(text):
-    return text.strip().lower() == "api"
+    """True for the keyword Endpoint_query() (upper/lower case and spaces
+    ignored): run the row's Endpoint_Query API check at this point."""
+    return "".join(text.split()).lower() == API_KEYWORD
 
 
 def check(text):
     """(step name, XPath) for one text to check."""
-    match = _NUMBER_RE.match(text)
-    if match:
-        label = match.group("label").strip()
-        return "Number shown: {}".format(label), number_xpath(label)
-    match = _CHART_RE.match(text)
-    if match:
-        title = match.group("title").strip()
-        return "Chart drawn: {}".format(title), chart_xpath(title)
     return "Page shows: {}".format(text), text_xpath(text)
 
 
@@ -266,7 +238,7 @@ def _locator(xpath):
 
 
 def check_step(text):
-    """Critical Datadog step: `text` (plain, Number: or Chart:) is shown within 60 s."""
+    """Critical Datadog step: `text` is shown within 60 s."""
     name, xpath = check(text)
     return {
         "name": name,

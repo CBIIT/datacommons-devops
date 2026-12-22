@@ -601,7 +601,7 @@ def _journey_steps(api):
               "Check: " in front means look for it, do not click it. Checks
               and clicks run in the order written, so one list can hold the
               whole journey: 'Check: X', 'X', 'Check: Y', 'Y', 'Check: Z'.
-              'Check: API' runs the row's Endpoint_Query API check at that
+              'Check: Endpoint_query()' runs the row's Endpoint_Query API check at that
               place (without it, the API check runs after the journey).
       CHECKS  optional, older form: same as "Check: " lines at the end of
               STEPS.
@@ -619,13 +619,13 @@ def _journey_steps(api):
         entry = _OPTIONAL_RE.sub("", entry)
 
         check = _STEP_CHECK_RE.match(entry)
-        if check and check.group("target").strip().lower() == "api":
-            # "Check: API" runs the row's Endpoint_Query API check here.
+        if check and text_checks.is_api(check.group("target")):
+            # "Check: Endpoint_query()" runs the row's Endpoint_Query API check here.
             api_script = (api.get("api_check_script") or "").strip()
             if api_script:
                 steps.append(_page_api_step(api_script))
             else:
-                print("WARNING: {}: 'Check: API' in STEPS but the row has no "
+                print("WARNING: {}: 'Check: Endpoint_query()' in STEPS but the row has no "
                       "Endpoint_Query API check; skipped.".format(api.get("name")))
             checked = None
             continue
@@ -763,7 +763,7 @@ def _success_and_error_steps(api, project):
 
       Click_Steps      the clicks, in order (text_checks.parse_click_steps).
       Validation_Text  texts separated by "|" that must be shown within 60 s;
-                       "After <click>:" = checked after that click
+                       "After(<click>):" = checked after that click
                        (text_checks.parse_validation). Used for strategy
                        pilot projects, rows whose Browser_Query uses the
                        CONFIG lists, and page rows using the text columns
@@ -783,11 +783,11 @@ def _success_and_error_steps(api, project):
     api_check_script = (api.get("api_check_script") or "").strip()
 
     def check_or_api(text):
-        """A check step, or the page API check for the word API."""
+        """A check step, or the page API check for Endpoint_query()."""
         if text_checks.is_api(text):
             if api_check_script:
                 return _page_api_step(api_check_script)
-            print("WARNING: {}: 'API' given but the row has no Endpoint_Query "
+            print("WARNING: {}: 'Endpoint_query()' given but the row has no Endpoint_Query "
                   "API check; skipped.".format(api.get("name")))
             return None
         return text_checks.check_step(text)
@@ -795,7 +795,7 @@ def _success_and_error_steps(api, project):
     # Click_Steps: the clicks only, in order.
     click_list = text_checks.parse_click_steps(api.get("click_steps"))
 
-    # Validation_Text: texts for the first page, then "After <click>:" texts
+    # Validation_Text: texts for the first page, then "After(<click>):" texts
     # checked after that click. Used by any project that uses the new
     # columns or CONFIG lists; older rows keep their Mode A / Mode B check.
     use_text = (
@@ -807,7 +807,7 @@ def _success_and_error_steps(api, project):
         api.get("text") if use_text else "", [c for c, _ in click_list]
     )
     for name in unknown:
-        print("WARNING: {}: Validation_Text says \"After {}:\" but Click_Steps has "
+        print("WARNING: {}: Validation_Text says \"After({}):\" but Click_Steps has "
               "no such click (after the earlier labels); its texts were "
               "skipped.".format(api.get("name"), name))
     # A text that is also a "Check:" line in Browser_Query is checked there,
@@ -845,7 +845,7 @@ def _success_and_error_steps(api, project):
         steps += [check_or_api(t) for t in after.get(i, [])]
     steps = [x for x in steps + journey if x]
 
-    # The API check runs where "API" / "Check: API" put it, else here.
+    # The API check runs where "Endpoint_query()" / "Check: Endpoint_query()" put it, else here.
     if api_check_script and not any(x.get("type") == "runApiTest" for x in steps):
         steps.append(_page_api_step(api_check_script))
 
@@ -871,7 +871,7 @@ def uses_text_columns(api):
     return (
         bool(dd_client.split_texts(api.get("error_text")))
         or len(dd_client.split_texts(text)) > 1
-        or bool(re.search(r"(^|\|)\s*after\s", text, re.IGNORECASE))
+        or any(text_checks.is_after_label(t) for t in dd_client.split_texts(text))
     )
 
 
