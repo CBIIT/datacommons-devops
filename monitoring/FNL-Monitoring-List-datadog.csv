@@ -49,7 +49,7 @@ $http.post('https://populationsciences-dev.datacommons.cancer.gov/v1/graphql/',
 
   }
 );",,C07E28M8R7T,ctostpms@nih.gov;nci-fnl-datacommons-devops@nih.gov,,,18:50,7:40,America/New_York,"MO,TU,WE,TH,FR",Yes,Private
-Population Sciences Data Commons,Popsci,CRDC,qa,Portal,https://populationsciences-qa.datacommons.cancer.gov/,,Population,C07E28Expand_Data_Commons-crdc-subprod-popsci,ctostpms@nih.gov;nci-fnl-datacommons-devops@nih.gov,,,,,,,,Private
+Population Sciences Data Commons,Popsci,CRDC,qa,Portal,https://populationsciences-qa.datacommons.cancer.gov/,,Population,C07E28Expand_Data_Commons-crdc-subprod-popsci,ctostpms@nih.gov;nci-fnl-datacommons-devops@nih.gov,,,18:50,7:40,America/New_York,"MO,TU,WE,TH,FR",Yes,Private
 Population Sciences Data Commons,Popsci,CRDC,qa,API-OS,https://populationsciences-qa.datacommons.cancer.gov/v1/public-graphql/,"var assert = require('assert');
 
 $http.post('https://populationsciences-qa.datacommons.cancer.gov/v1/graphql/',
@@ -73,7 +73,7 @@ $http.post('https://populationsciences-qa.datacommons.cancer.gov/v1/graphql/',
     assert.ok('studyFiles' in body.data);
 
   }
-);",,C07E28M8R7T,ctostpms@nih.gov;nci-fnl-datacommons-devops@nih.gov,,,,,,,,Private
+);",,C07E28M8R7T,ctostpms@nih.gov;nci-fnl-datacommons-devops@nih.gov,,,18:50,7:40,America/New_York,"MO,TU,WE,TH,FR",Yes,Private
 Population Sciences Data Commons,Popsci,CRDC,stage,Portal,https://populationsciences-stage.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-subprod-popsci,ctostpms@nih.gov;nci-fnl-datacommons-devops@nih.gov,,,,,,,,Private
 Population Sciences Data Commons,Popsci,CRDC,stage,API-OS,https://populationsciences-stage.datacommons.cancer.gov/v1/public-graphql/,"var assert = require('assert');
 
