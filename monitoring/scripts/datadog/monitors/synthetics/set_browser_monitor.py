@@ -815,13 +815,10 @@ def _success_and_error_steps(api, project):
     already = _browser_query_checks(api)
     first = [t for t in first if t.lower() not in already]
 
-    # Optional clicks at the start (a popup's 'Continue') run before the
-    # first page is checked.
-    steps, start = [], 0
-    while start < len(click_list) and click_list[start][1]:
-        steps.append(text_checks.click_step(click_list[start][0], optional=True))
-        steps += [check_or_api(t) for t in after.get(start, [])]
-        start += 1
+    # Strict order, the same for every click: texts with no label first (the
+    # page as it loads), then each click followed by its "After(click):"
+    # texts. A check after a popup's 'Continue' needs After(Continue):.
+    steps = []
     journey = _journey_steps(api)
 
     def lead(seq):
@@ -837,7 +834,7 @@ def _success_and_error_steps(api, project):
     journey = journey[lead(journey):]
 
     steps += [check_or_api(t) for t in first]
-    for i in range(start, len(click_list)):
+    for i in range(len(click_list)):
         text, optional = click_list[i]
         if not optional:
             steps.append(text_checks.ready_step(text))

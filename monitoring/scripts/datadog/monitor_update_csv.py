@@ -38,14 +38,15 @@ finds each text on the page (see monitors/synthetics/text_checks.py).
                    them, so keep them the same or a new test is created.
   URL              the page or API to test.
   Click_Steps      ONLY the clicks a user makes, in order, split by |.
-                     Continue (optional) | Datasets
-                   "(optional)" = the test goes on if it is not there
+                     Optional() Continue | Datasets
+                   "Optional()" in front = the test goes on if it is not there
                    (a popup). Optional clicks do not open a new page.
   Validation_Text  ONLY the texts that MUST be shown, split by |.
-                   Texts are checked on the first page. Write
-                   "After(<click>):" before the texts to check after that
-                   click (the click name as in Click_Steps):
-                     Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
+                   Texts with no label are checked first, before any click.
+                   Write "After(<click>):" before the texts to check after
+                   that click, optional clicks too (the click name as in
+                   Click_Steps):
+                     After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
                    A click with no checks after it needs no label.
                    API test: each text must be in the response.
   Error_Text       ONLY the texts that must NOT be shown, split by |.
@@ -70,14 +71,14 @@ menu, hidden elements) are skipped. Before a click, the test waits up to
 text split over several tags (type one part of it) or drawn in an image.
 
 Example (cBioPortal Portal):
-  Click_Steps      Continue (optional) | Datasets
-  Validation_Text  Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
+  Click_Steps      Optional() Continue | Datasets
+  Validation_Text  After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
   Error_Text       Request has been terminated | Unsuccessful HTTP response
 Runs: Click Continue (if shown) -> Pediatric Cancer Studies shown -> Click
 Datasets -> Reference shown -> API check -> error texts not shown.
 
 Example (Datasharing Hub About ODS, checks only after the last click):
-  Click_Steps      Continue (optional) | About | About the Office of Data Sharing
+  Click_Steps      Optional() Continue | About | About the Office of Data Sharing
   Validation_Text  After(About the Office of Data Sharing): About the NCI
                    Office of Data Sharing (ODS) | Joe Flores-Toro, Ph.D.
 

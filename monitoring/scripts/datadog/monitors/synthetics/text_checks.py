@@ -4,14 +4,15 @@ every XPath is built here, so no project needs XPath or code.
 
 CSV columns used (all optional, any project):
   Click_Steps      ONLY the clicks, in order, split by |
-                     Continue (optional) | Datasets
+                     Optional() Continue | Datasets
   Validation_Text  ONLY the texts that must be shown, split by |.
-                   Texts are checked on the first page, until an
-                   "After(<click>):" label; the texts from there are checked
-                   after that click (until the next label):
-                     Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
-                   = "Pediatric Cancer Studies" on the first page, then
-                     after the click on Datasets: "Reference" and the Endpoint_Query API check.
+                   Texts with no label are checked first, on the page as it
+                   loads, before any click. To check after a click (also an
+                   optional one) write "After(<click>):"; the texts from
+                   there are checked after that click (until the next label):
+                     After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
+                   = after Continue: "Pediatric Cancer Studies", then
+                     after Datasets: "Reference" and the Endpoint_Query API check.
                    A click with no checks after it needs no label.
   Error_Text       ONLY the texts that must NOT be shown, split by |
 
@@ -69,7 +70,8 @@ _CLICK_SELF = (
 )
 CLICKABLE = "[ancestor-or-self::*[position()<4][{}]]".format(_CLICK_SELF)
 
-_OPTIONAL_RE = re.compile(r"\s*\(optional\)\s*$", re.IGNORECASE)
+# "Optional()" in front of a click: click it if shown, else go on.
+_OPTIONAL_RE = re.compile(r"^\s*optional\s*\(\s*\)\s*", re.IGNORECASE)
 
 
 def _literal(text):
@@ -152,12 +154,12 @@ def split(value, sep="|"):
 def parse_click_steps(value):
     """
     Click_Steps cell -> [(click text, optional)], in order.
-      "Continue (optional) | Datasets"
+      "Optional() Continue | Datasets" -> [("Continue", True), ("Datasets", False)]
     """
     out = []
     for click in split(value, "|"):
-        optional = bool(_OPTIONAL_RE.search(click))
-        click = _OPTIONAL_RE.sub("", click).strip()
+        optional = bool(_OPTIONAL_RE.match(click))
+        click = _OPTIONAL_RE.sub("", click, count=1).strip()
         if click:
             out.append((click, optional))
     return out
@@ -174,9 +176,9 @@ def parse_validation(value, clicks):
                              {click number: texts checked after it},
                              "After(...)" labels that name no click).
     `clicks` are the Click_Steps texts, in order.
-      "Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()"
+      "Home Page | After(Datasets): Reference | Endpoint_query()"
       with clicks ["Continue", "Datasets"]
-      -> (["Pediatric Cancer Studies"], {1: ["Reference", "Endpoint_query()"]}, [])
+      -> (["Home Page"], {1: ["Reference", "Endpoint_query()"]}, [])
     """
     first, after, unknown = [], {}, []
     target, last = first, -1

@@ -118,8 +118,8 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/studies?projection=DETAILE
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query(),Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,Pediatric Cancer Studies | After(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
+);",After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query(),Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Optional() Continue | Datasets
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,After(Continue): Pediatric Cancer Studies | After(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Optional() Continue | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Cancer Types,https://cbioportal-api.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
@@ -179,8 +179,8 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DET
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query(),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,Pediatric Cancer Studies | After(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
+);",After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query(),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Optional() Continue | Datasets
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,After(Continue): Pediatric Cancer Studies | After(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Optional() Continue | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Cancer Types,https://cbioportal-api-dev.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
@@ -239,8 +239,8 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETA
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query(),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,Pediatric Cancer Studies | After(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
+);",After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query(),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Optional() Continue | Datasets
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,After(Continue): Pediatric Cancer Studies | After(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Optional() Continue | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Cancer Types,https://cbioportal-api-qa.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
@@ -300,8 +300,8 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=D
     assert.ok(body.length > 0, 'Expected response body to not be empty.');
 
   }
-);",Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query(),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | Datasets
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,Pediatric Cancer Studies | After(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Continue (optional) | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
+);",After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query(),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Optional() Continue | Datasets
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,After(Continue): Pediatric Cancer Studies | After(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response,Optional() Continue | NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Explore Selected Studies
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Cancer Types,https://cbioportal-api-stage.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
