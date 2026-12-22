@@ -48,10 +48,17 @@ finds each text on the page (see monitors/synthetics/text_checks.py).
                    Click_Steps):
                      After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
                    A click with no checks after it needs no label.
-                   API test: each text must be in the response.
+                   URL-only test: the text must be in the response.
   Error_Text       ONLY the texts that must NOT be shown, split by |.
-                   Page: checked at the end. API / URL-only: not in response.
-  Endpoint_Query   an $http script for an API test. On a page row it is the
+                   Page: checked at the end. URL-only: not in the response.
+                   Click_Steps, Validation_Text and Error_Text are for browser
+                   (page and journey) tests. Not used on an API test.
+  Endpoint_Query   an $http script for an API test, with ALL its checks:
+                     assert.equal(response.statusCode, 200, '...');
+                     assert.ok(Array.isArray(body), '...');
+                     assert.ok(!response.body.includes('"error"'), '...');
+                   (the last form = this text must NOT be in the response).
+                   On a page row it is the
                    page's API check; write "Endpoint_query()" in Validation_Text to
                    choose when it runs (else it runs after the clicks).
   Slack_Channel    where alerts go. Location: Public or Private.

@@ -348,7 +348,7 @@ def pilot_api_assertions(project, endpoint_name):
     """
     Assertions every API test in the pilot gets, per the strategy's API
     checklist. Empty for other tests. What the response must contain comes
-    from the CSV (Endpoint_Query script and text_assertions).
+    from the CSV (Endpoint_Query script).
     """
     if not pilot_config(project, endpoint_name):
         return []
@@ -372,20 +372,6 @@ def pilot_api_assertions(project, endpoint_name):
 def split_texts(value):
     """A CSV text cell split on "|" into its non-blank, trimmed texts."""
     return [t.strip() for t in (value or "").split("|") if t.strip()]
-
-
-def text_assertions(api):
-    """
-    API-test body checks from the CSV text columns, separated by "|":
-      Validation_Text  each text must be in the response body
-      Error_Text       each text must NOT be in the response body
-    More error texts can also come from the Endpoint_Query script
-    (set_api_multistep_monitor._parse_error_texts).
-    """
-    return [
-        {"type": "body", "operator": "contains", "target": text}
-        for text in split_texts(api.get("text"))
-    ] + error_text_assertions(api)
 
 
 def error_text_assertions(api):

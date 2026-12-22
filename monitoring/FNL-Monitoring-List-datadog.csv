@@ -138,9 +138,12 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
 
     const firstObj = body[0];
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
+    assert.ok(!response.body.includes('""error""'), 'Response has an error key.');
+    assert.ok(!response.body.includes('""message""'), 'Response has an error message key.');
+    assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",cancerTypeId,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,"""error"" | ""message"" | <html",
+);",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,,
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Public Virtual Studies,https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
 
 $http.get('https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies',
@@ -157,9 +160,12 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(Array.isArray(body), 'Expected response body to be an array.');
     assert.equal(body.length, 0, 'Expected no public virtual studies.');
+    assert.ok(!response.body.includes('""error""'), 'Response has an error key.');
+    assert.ok(!response.body.includes('""message""'), 'Response has an error message key.');
+    assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,"""error"" | ""message"" | <html",
+);",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,,
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Portal,https://cbioportal-dev.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/studies?projection=DETAILED',
@@ -199,8 +205,12 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
 
     const firstObj = body[0];
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
+    assert.ok(!response.body.includes('""error""'), 'Response has an error key.');
+    assert.ok(!response.body.includes('""message""'), 'Response has an error message key.');
+    assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
+
   }
-);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error"" | ""message"" | <html",
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Public Virtual Studies,https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies',
@@ -217,9 +227,12 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(Array.isArray(body), 'Expected response body to be an array.');
     assert.equal(body.length, 0, 'Expected no public virtual studies.');
+    assert.ok(!response.body.includes('""error""'), 'Response has an error key.');
+    assert.ok(!response.body.includes('""message""'), 'Response has an error message key.');
+    assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error"" | ""message"" | <html",
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Portal,https://cbioportal-qa.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/studies?projection=DETAILED',
@@ -259,9 +272,12 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
 
     const firstObj = body[0];
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
+    assert.ok(!response.body.includes('""error""'), 'Response has an error key.');
+    assert.ok(!response.body.includes('""message""'), 'Response has an error message key.');
+    assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error"" | ""message"" | <html",
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Public Virtual Studies,https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies',
@@ -278,9 +294,12 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies'
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(Array.isArray(body), 'Expected response body to be an array.');
     assert.equal(body.length, 0, 'Expected no public virtual studies.');
+    assert.ok(!response.body.includes('""error""'), 'Response has an error key.');
+    assert.ok(!response.body.includes('""message""'), 'Response has an error message key.');
+    assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error"" | ""message"" | <html",
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Portal,https://cbioportal-stage.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/studies?projection=DETAILED',
@@ -320,9 +339,12 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
 
     const firstObj = body[0];
     assert.ok('cancerTypeId' in firstObj, 'Expected object to have cancerTypeId key');
+    assert.ok(!response.body.includes('""error""'), 'Response has an error key.');
+    assert.ok(!response.body.includes('""message""'), 'Response has an error message key.');
+    assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",cancerTypeId,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error"" | ""message"" | <html",
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Public Virtual Studies,https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies',
@@ -339,9 +361,12 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studi
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(Array.isArray(body), 'Expected response body to be an array.');
     assert.equal(body.length, 0, 'Expected no public virtual studies.');
+    assert.ok(!response.body.includes('""error""'), 'Response has an error key.');
+    assert.ok(!response.body.includes('""message""'), 'Response has an error message key.');
+    assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,"""error"" | ""message"" | <html",
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,,
 Cancer Data Aggregator,CDA,CRDC,Prod,API,https://cda.datacommons.cancer.gov/,"var assert = require('assert');
 
 $http.get('https://cda.datacommons.cancer.gov/columns/',
