@@ -11,11 +11,32 @@ Uses the Datadog v2 Downtime API:
 
 Idempotency:
   Datadog's downtime API has no "upsert" — POSTing twice creates two
-  downtimes. Before creating, we GET all downtimes and look for one that
-  already targets this monitor_id with a recurring schedule. If found, we
-  PATCH it instead of creating a duplicate.
+  downtimes. Before creating, we GET all downtimes (every page) and look
+  for one that already targets this monitor_id with a recurring schedule.
+  If found, we PATCH it instead of creating a duplicate.
+
+Schedule:
+  One downtime per monitor, holding one or more weekly recurrences. The
+  nightly window (Downtime_Start -> Downtime_End on Downtime_Days) and,
+  optionally, whole weekends are laid out on a Monday-to-Sunday week,
+  overlapping pieces are merged, and each merged block becomes a
+  recurrence. For example 18:50-07:45 on weekday nights plus weekends:
+
+      Mon-Thu 18:50 for 12h55m   (each night until 07:45 next morning)
+      Fri     18:50 for 60h55m   (through the weekend until Mon 07:45)
+
+  Merging matters: two windows that merely touch (Fri night ending at
+  Sat 07:45 and a weekend window starting then) would let monitors
+  briefly come out of downtime and alert at the seam.
+
+End-of-window behaviour:
+  If a monitor is still failing when an occurrence ends, Datadog sends one
+  alert ("app did not come back"). A monitor that started failing during
+  the window and recovered before its end sends nothing, and the first
+  recovery notification is muted, so a normal night produces no messages.
 """
 
+import datetime
 import os
 import requests
 
@@ -70,76 +91,194 @@ def _resolve_monitor_id(identifier):
 
     return monitor_id
 
+PAGE_LIMIT = 100  # downtimes requested per page
+MAX_PAGES = 200  # safety stop for the paging loop
+
+
+def _list_downtimes():
+    """
+    Return every downtime in the org, reading all pages.
+
+    GET /api/v2/downtime is paged (page[limit] / page[offset]) and returns
+    only a small first page by default, so a single request stopped finding
+    existing downtimes once the org had more than that and duplicates were
+    created. Stops on a short page, or on a page with nothing new, so an API
+    that ignores the paging parameters cannot loop forever.
+    """
+    downtimes = []
+    seen = set()
+    for page in range(MAX_PAGES):
+        resp = requests.get(
+            BASE_URL,
+            headers=_headers(),
+            params={"page[limit]": PAGE_LIMIT, "page[offset]": page * PAGE_LIMIT},
+        )
+        resp.raise_for_status()
+        data = resp.json().get("data", [])
+        new = [dt for dt in data if dt.get("id") not in seen]
+        if not new:
+            break
+        downtimes.extend(new)
+        seen.update(dt.get("id") for dt in new)
+        if len(data) < PAGE_LIMIT:
+            break
+    else:
+        print(
+            "  WARNING: stopped listing downtimes after {} pages; some may "
+            "not have been checked.".format(MAX_PAGES)
+        )
+    return downtimes
+
+
 def _find_existing_downtime(monitor_id):
     """
     Look for an existing recurring downtime already scoped to this monitor_id.
     Returns the downtime's id if found, else None.
 
-    NOTE: this does a full list-and-scan, which is fine for CSV-sized batch
-    runs (dozens to low hundreds of monitors) but would need pagination
-    handling for very large accounts. Check response["meta"] for pagination
-    cursors if you hit scale issues.
+    If several match (duplicates left by earlier runs), the first is
+    updated and all are listed so the extras can be cancelled. Nothing is
+    cancelled automatically.
     """
-    resp = requests.get(BASE_URL, headers=_headers())
-    resp.raise_for_status()
-    downtimes = resp.json().get("data", [])
-
-    for dt in downtimes:
+    matches = []
+    for dt in _list_downtimes():
         attrs = dt.get("attributes", {})
         identifier = attrs.get("monitor_identifier") or {}
         if identifier.get("monitor_id") == monitor_id and attrs.get("schedule", {}).get(
             "recurrences"
         ):
-            return dt["id"]
-    return None
-
-
-def _build_rrule(days_of_week=None):
-    """
-    Build an RRULE string for a daily (or specific-weekday) recurrence.
-
-    days_of_week: optional list like ["MO","TU","WE","TH","FR"]. If omitted,
-    recurs every day.
-    """
-    if days_of_week:
-        return "FREQ=WEEKLY;BYDAY={}".format(",".join(days_of_week))
-    return "FREQ=DAILY;INTERVAL=1"
-
-
-def _duration_string(start_hhmm, end_hhmm):
-    """
-    Compute a Datadog-compatible duration string from HH:MM start/end times,
-    assuming the window may cross midnight (e.g. 19:00 -> 07:00).
-    Datadog's recurrence duration only accepts a SINGLE unit — one of
-    "Nm" (minutes), "Nh" (hours), "Nd" (days), or "Nw" (weeks). Combined
-    strings like "12h30m" are rejected with a 400. To support arbitrary
-    start/end times (not just clean hour boundaries), we express the
-    duration in whole minutes whenever it isn't an exact multiple of 60,
-    and in hours otherwise.
-    """
-    sh, sm = (int(x) for x in start_hhmm.split(":"))
-    eh, em = (int(x) for x in end_hhmm.split(":"))
-
-    start_minutes = sh * 60 + sm
-    end_minutes = eh * 60 + em
-
-    if end_minutes <= start_minutes:
-        # window crosses midnight
-        end_minutes += 24 * 60
-
-    total_minutes = end_minutes - start_minutes
-
-    if total_minutes <= 0:
-        raise ValueError(
-            "Computed a non-positive downtime duration ({} minutes) from "
-            "start={} end={} — check Downtime_Start/Downtime_End.".format(
-                total_minutes, start_hhmm, end_hhmm
+            matches.append(dt["id"])
+    if len(matches) > 1:
+        print(
+            "  WARNING: monitor {} has {} recurring downtimes: {}. Updating {}; "
+            "cancel the others in Datadog.".format(
+                monitor_id, len(matches), ", ".join(matches), matches[0]
             )
         )
+    return matches[0] if matches else None
 
+
+WEEKDAYS = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")  # index = date.weekday()
+DAY_MIN = 24 * 60
+WEEK_MIN = 7 * DAY_MIN
+
+
+def _minutes(hhmm):
+    h, m = (int(x) for x in hhmm.split(":"))
+    return h * 60 + m
+
+
+def _duration_string(total_minutes):
+    """
+    Datadog's recurrence duration accepts a SINGLE unit -- "Nm", "Nh", "Nd"
+    or "Nw". Combined strings like "12h30m" are rejected with a 400, so use
+    whole hours when exact and minutes otherwise.
+    """
     if total_minutes % 60 == 0:
         return "{}h".format(total_minutes // 60)
     return "{}m".format(total_minutes)
+
+
+def _weekly_blocks(downtime_start, downtime_end, days_of_week=None, weekends_all_day=False):
+    """
+    Lay the downtime out on a Monday-00:00-based week (in minutes) and merge
+    overlapping or touching windows. Returns a sorted list of
+    (start_minute_of_week, duration_minutes).
+
+    - Nightly window: Downtime_Start -> Downtime_End on each day in
+      days_of_week (the day the window STARTS; None = every day). An end at
+      or before the start means it finishes the next morning.
+    - weekends_all_day: down from Saturday 00:00 until Downtime_End on
+      Monday, so Sunday night is covered too.
+    """
+    start, end = _minutes(downtime_start), _minutes(downtime_end)
+    nightly = end - start if end > start else end + DAY_MIN - start
+    if nightly <= 0:
+        raise ValueError(
+            "Downtime_Start {} and Downtime_End {} give an empty window.".format(
+                downtime_start, downtime_end
+            )
+        )
+
+    days = days_of_week or list(WEEKDAYS)
+    unknown = [d for d in days if d not in WEEKDAYS]
+    if unknown:
+        raise ValueError(
+            "Downtime_Days has {}; use two-letter days like MO,TU,WE.".format(unknown)
+        )
+
+    windows = [(WEEKDAYS.index(d) * DAY_MIN + start, nightly) for d in days]
+    if weekends_all_day:
+        sat = WEEKDAYS.index("SA") * DAY_MIN
+        windows.append((sat, 2 * DAY_MIN + end))  # Sat 00:00 -> Mon end time
+
+    # Repeat each window one week either side so blocks that wrap from
+    # Sunday into Monday merge correctly, then keep blocks starting this week.
+    spans = sorted(
+        (s + shift, s + shift + d) for s, d in windows for shift in (-WEEK_MIN, 0, WEEK_MIN)
+    )
+    merged = []
+    for s, e in spans:
+        if merged and s <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], e)
+        else:
+            merged.append([s, e])
+
+    blocks = [(s, e - s) for s, e in merged if 0 <= s < WEEK_MIN]
+    if any(d >= WEEK_MIN for _, d in blocks):
+        raise ValueError(
+            "This downtime covers the whole week, so the monitors would never "
+            "alert. Check Downtime_Start/End, Downtime_Days and Downtime_Weekends."
+        )
+    return blocks
+
+
+def _recurrences(blocks, start_date):
+    """
+    Turn weekly blocks into Datadog recurrences. Blocks with the same start
+    time and length share one recurrence (BYDAY lists their days); all seven
+    days collapse to a plain daily rule.
+
+    Each recurrence's first occurrence is put on the most recent date (on or
+    before start_date) that falls on one of its days, so the first
+    occurrence agrees with the rule. A past first occurrence is fine: Datadog
+    carries on with the next one, and one still in progress is active now.
+    """
+    groups = {}
+    for s, d in blocks:
+        groups.setdefault((s % DAY_MIN, d), []).append(s // DAY_MIN)
+
+    today = datetime.date.fromisoformat(start_date)
+    recurrences = []
+    for (minute, duration), day_idx in sorted(groups.items(), key=lambda g: min(g[1])):
+        day_idx = sorted(day_idx)
+        if len(day_idx) == 7:
+            rrule = "FREQ=DAILY;INTERVAL=1"
+        else:
+            rrule = "FREQ=WEEKLY;BYDAY={}".format(",".join(WEEKDAYS[i] for i in day_idx))
+        first = next(
+            today - datetime.timedelta(days=back)
+            for back in range(7)
+            if (today - datetime.timedelta(days=back)).weekday() in day_idx
+        )
+        recurrences.append(
+            {
+                # Naive local datetime; schedule.timezone says how to read it.
+                "start": "{}T{:02d}:{:02d}:00".format(first.isoformat(), minute // 60, minute % 60),
+                "duration": _duration_string(duration),
+                "rrule": rrule,
+            }
+        )
+    return recurrences
+
+
+def _describe(blocks):
+    """Human-readable schedule for the run log, e.g. 'FR 18:50 +60h55m'."""
+    return "; ".join(
+        "{} {:02d}:{:02d} +{}h{:02d}m".format(
+            WEEKDAYS[s // DAY_MIN], (s % DAY_MIN) // 60, s % 60, d // 60, d % 60
+        )
+        for s, d in blocks
+    )
 
 def setdowntime(
     monitor_id,
@@ -149,6 +288,7 @@ def setdowntime(
     message="",
     days_of_week=None,
     start_date=None,
+    weekends_all_day=False,
 ):
     """
     Schedule a recurring downtime for a single monitor.
@@ -159,15 +299,12 @@ def setdowntime(
         downtime_end (str): "HH:MM" 24-hour end time, e.g. "07:00".
         timezone (str): IANA tz name, e.g. "America/New_York".
         message (str): optional note shown on the downtime.
-        days_of_week (list[str] or None): e.g. ["MO","TU","WE","TH","FR"].
-            None means every day.
-        start_date (str or None): "YYYY-MM-DD" for the first occurrence.
-            Defaults to today's date in the given timezone if not provided —
-            but since we don't do tz math here, pass it explicitly from the
-            CSV/caller if "today" matters; otherwise Datadog will reject a
-            start time that's already in the past for a one-off, though for
-            recurring schedules a past first-occurrence date is fine and it
-            simply starts counting from the next valid recurrence.
+        days_of_week (list[str] or None): days the nightly window STARTS,
+            e.g. ["MO","TU","WE","TH","FR"]. None means every day.
+        start_date (str): "YYYY-MM-DD", today's date from the caller. Used to
+            place each recurrence's first occurrence on or before today.
+        weekends_all_day (bool): also down from Saturday 00:00 until
+            downtime_end on Monday.
     """
     if not monitor_id:
         print("  Skipping downtime — no monitor_id provided.")
@@ -186,17 +323,14 @@ def setdowntime(
         print("  Skipping downtime — Downtime_Start/Downtime_End not set in CSV.")
         return None
 
-    duration = _duration_string(downtime_start, downtime_end)
-    rrule = _build_rrule(days_of_week)
-
-    # Datadog wants a naive local datetime (no offset) here; the separate
-    # "timezone" field tells it how to interpret it.
     if not start_date:
         raise ValueError(
             "start_date is required (YYYY-MM-DD) — pass today's date in the "
             "target timezone from the caller."
         )
-    start_dt = "{}T{}:00".format(start_date, downtime_start)
+
+    blocks = _weekly_blocks(downtime_start, downtime_end, days_of_week, weekends_all_day)
+    print("  Downtime blocks ({}): {}".format(timezone, _describe(blocks)))
 
     payload = {
         "data": {
@@ -206,17 +340,16 @@ def setdowntime(
                 "scope": "*",
                 "display_timezone": timezone,
                 "message": message,
-                "mute_first_recovery_notification": False,
-                "notify_end_types": [],
+                # Suppress a stray "Recovered" for a monitor that started
+                # failing just before the window began.
+                "mute_first_recovery_notification": True,
+                # When an occurrence ends on schedule, alert once if the
+                # monitor is still failing (the app did not come back).
+                "notify_end_types": ["expired"],
+                "notify_end_states": ["alert", "no data", "warn"],
                 "schedule": {
                     "timezone": timezone,
-                    "recurrences": [
-                        {
-                            "start": start_dt,
-                            "duration": duration,
-                            "rrule": rrule,
-                        }
-                    ],
+                    "recurrences": _recurrences(blocks, start_date),
                 },
             },
         }

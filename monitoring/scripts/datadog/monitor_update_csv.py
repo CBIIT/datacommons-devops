@@ -41,7 +41,20 @@ New CSV columns (all optional — leave Downtime_Start blank to skip):
   Downtime_End     "HH:MM" 24-hour local end time, e.g. "07:00"
   Downtime_TZ      IANA timezone, e.g. "America/New_York"
   Downtime_Days    optional comma list of weekdays, e.g. "MO,TU,WE,TH,FR"
-                    (blank = every day)
+                    (blank = every day). These are the days the nightly
+                    window STARTS: "MO,...,FR" with 18:50-07:45 covers
+                    Monday night through Friday night.
+  Downtime_Weekends  optional "Yes" to also be down all weekend (Saturday
+                    00:00 until Downtime_End on Monday). Blank/No = nightly
+                    window only. Joined with the Friday night window into
+                    one continuous block, so monitors never briefly come
+                    out of downtime at the seam.
+
+  Set Downtime_Start a few minutes BEFORE the app scales down, and
+  Downtime_End late enough after it scales up that the app is healthy and
+  every monitor has had a passing check (about 45 min for non-Prod 30-min
+  synthetic tests). If a monitor is still failing when the window ends,
+  one alert is sent: the app did not come back.
 
 Slack channel display (runs after all monitors are created/updated):
   Turns off the "Tags" section in Slack alerts by setting display.tags =
@@ -166,11 +179,29 @@ def _make_notification(alert_email, slack_channel):
         parts.append("@slack-{}".format(slack_channel))
     return " ".join(parts)
 
+def _weekends_all_day(row, label):
+    """
+    Parse the optional Downtime_Weekends column. Blank/No = nightly window
+    only; Yes = also down all weekend. Anything else stops the run, like an
+    unrecognised Location: a typo should not silently drop weekend cover.
+    """
+    raw = (row.get("Downtime_Weekends") or "").strip().lower()
+    if raw in ("", "no", "n", "false"):
+        return False
+    if raw in ("yes", "y", "true"):
+        return True
+    raise SystemExit(
+        "Downtime_Weekends is {!r} for {}. Expected 'Yes' or 'No' "
+        "(leave blank for No).".format(row.get("Downtime_Weekends"), label)
+    )
+
+
 def _maybe_set_downtime(row, monitor_id, label):
     """
-    Reads Downtime_Start / Downtime_End / Downtime_TZ / Downtime_Days from
-    the CSV row and, if present, schedules/updates a recurring downtime for
-    the given monitor_id. No-ops silently if Downtime_Start is blank.
+    Reads Downtime_Start / Downtime_End / Downtime_TZ / Downtime_Days /
+    Downtime_Weekends from the CSV row and, if present, schedules/updates a
+    recurring downtime for the given monitor_id. No-ops silently if
+    Downtime_Start is blank.
     """
     downtime_start = (row.get("Downtime_Start") or "").strip()
     if not downtime_start:
@@ -187,6 +218,7 @@ def _maybe_set_downtime(row, monitor_id, label):
     downtime_tz = (row.get("Downtime_TZ") or "UTC").strip()
     days_raw = (row.get("Downtime_Days") or "").strip()
     days_of_week = [d.strip().upper() for d in days_raw.split(",")] if days_raw else None
+    weekends_all_day = _weekends_all_day(row, label)
 
     if not downtime_end:
         print(
@@ -195,16 +227,15 @@ def _maybe_set_downtime(row, monitor_id, label):
         )
         return
 
-    # First occurrence date: today, in whatever local date the box running
-    # this script considers "today". Since the schedule recurs daily (or on
-    # specific weekdays) indefinitely, the exact first date mostly just
-    # needs to be "on or before now" — Datadog will roll forward to the
-    # next valid occurrence per the rrule.
+    # Today's date on the box running this script. Each recurrence's first
+    # occurrence is placed on or before it; Datadog carries on from there.
     start_date = datetime.date.today().isoformat()
 
     print(
-        "  Scheduling downtime for {}: {}-{} {} (days={})".format(
-            label, downtime_start, downtime_end, downtime_tz, days_of_week or "daily"
+        "  Scheduling downtime for {}: {}-{} {} (days={}{})".format(
+            label, downtime_start, downtime_end, downtime_tz,
+            days_of_week or "daily",
+            ", plus weekends all day" if weekends_all_day else "",
         )
     )
 
@@ -216,6 +247,7 @@ def _maybe_set_downtime(row, monitor_id, label):
         message="Auto-scheduled: service shut down for cost savings during this window.",
         days_of_week=days_of_week,
         start_date=start_date,
+        weekends_all_day=weekends_all_day,
     )
 
 # Lower-tier CSV rows have shown up spelled several ways for the same
