@@ -851,6 +851,14 @@ def _success_and_error_steps(api, project):
     for text in dict.fromkeys(errors):  # each text once, in order
         steps.append(text_checks.error_step(text))
 
+    # Any failed click, check, API or error step fails the test and sends
+    # the Slack alert (isCritical), but the test goes on (allowFailure), so
+    # every later step still runs and the result shows all that failed,
+    # including any error text on the page. Optional steps never fail it.
+    for step in steps:
+        if step.get("isCritical"):
+            step["allowFailure"] = True
+
     return steps
 
 
