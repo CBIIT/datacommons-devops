@@ -264,22 +264,77 @@ def _delete_synthetic_test(public_id):
         raise SystemExit(e)
 
 
-def _find_synthetic_test_with_type(name):
-    """Return (public_id, type) of the test named *name*, or (None, None)."""
-    try:
-        response = _request_with_retry(
-            "GET",
-            "{}/api/v1/synthetics/tests".format(dd_api_base()),
-            headers=headers(),
-        )
-        response.raise_for_status()
-    except requests.exceptions.RequestException as e:
-        raise SystemExit(e)
+# Tests requested per page when listing synthetic tests.
+LIST_PAGE_SIZE = 100
+# Safety stop for the paging loop (LIST_PAGE_SIZE * this = most tests read).
+LIST_MAX_PAGES = 200
 
-    for test in response.json().get("tests", []):
-        if test.get("name") == name:
-            return test.get("public_id"), test.get("type")
-    return None, None
+
+def _list_synthetic_tests():
+    """
+    Return every synthetic test in the org, reading all pages.
+
+    GET /api/v1/synthetics/tests is paged (page_size / page_number, from 0).
+    Reading only the first response missed tests once the org grew past one
+    page, so find-or-create could not find an existing test and created a
+    second one with the same name.
+
+    Stops when a page is short or empty. Also stops if a page brings back
+    no test not already seen, so an API that ignores the paging parameters
+    (and returns everything every time) cannot loop forever.
+    """
+    tests = []
+    seen = set()
+    for page_number in range(LIST_MAX_PAGES):
+        try:
+            response = _request_with_retry(
+                "GET",
+                "{}/api/v1/synthetics/tests".format(dd_api_base()),
+                headers=headers(),
+                params={"page_size": LIST_PAGE_SIZE, "page_number": page_number},
+            )
+            response.raise_for_status()
+        except requests.exceptions.RequestException as e:
+            raise SystemExit(e)
+
+        page = response.json().get("tests", [])
+        new = [t for t in page if t.get("public_id") not in seen]
+        if not new:
+            break
+        tests.extend(new)
+        seen.update(t.get("public_id") for t in new)
+        if len(page) < LIST_PAGE_SIZE:
+            break
+    else:
+        print(
+            "  WARNING: stopped listing synthetic tests after {} pages; "
+            "some tests may not have been checked.".format(LIST_MAX_PAGES)
+        )
+    return tests
+
+
+def _find_synthetic_test_with_type(name):
+    """
+    Return (public_id, type) of the test named *name*, or (None, None).
+
+    If several tests share the name (duplicates left by earlier runs), the
+    first is used and all of them are listed so the extras can be deleted.
+    Nothing is deleted automatically.
+    """
+    matches = [t for t in _list_synthetic_tests() if t.get("name") == name]
+    if not matches:
+        return None, None
+    if len(matches) > 1:
+        print(
+            "  WARNING: {} synthetic tests are named {!r}: {}. Updating {}; "
+            "delete the others in Datadog.".format(
+                len(matches),
+                name,
+                ", ".join(t.get("public_id") for t in matches),
+                matches[0].get("public_id"),
+            )
+        )
+    return matches[0].get("public_id"), matches[0].get("type")
 
 
 def find_synthetic_test(name):
@@ -287,20 +342,51 @@ def find_synthetic_test(name):
     Return the public_id of an existing DataDog synthetic test whose name
     exactly matches *name*, or None if not found.
     """
+    return _find_synthetic_test_with_type(name)[0]
+
+
+def _get_synthetic_test(public_id, test_type):
+    """
+    Return the full stored configuration of a test, or None if it cannot be
+    read. Uses the type-specific endpoint because the generic one leaves
+    out browser test steps.
+    """
     try:
         response = _request_with_retry(
             "GET",
-            "{}/api/v1/synthetics/tests".format(dd_api_base()),
+            "{}/api/v1/synthetics/tests/{}/{}".format(dd_api_base(), test_type, public_id),
             headers=headers(),
         )
         response.raise_for_status()
     except requests.exceptions.RequestException as e:
-        raise SystemExit(e)
+        print("  WARNING: could not read {} to compare ({}); updating it.".format(public_id, e))
+        return None
+    return response.json()
 
-    for test in response.json().get("tests", []):
-        if test.get("name") == name:
-            return test.get("public_id")
-    return None
+
+def _contains(existing, wanted):
+    """
+    True if every value in *wanted* (our payload) is present and equal in
+    *existing* (what Datadog has stored). Datadog adds its own fields and
+    defaults (public_id, monitor_id, created_at, ...), so only the fields we
+    send are compared. Lists must match in length and order.
+    """
+    if isinstance(wanted, dict):
+        return isinstance(existing, dict) and all(
+            k in existing and _contains(existing[k], v) for k, v in wanted.items()
+        )
+    if isinstance(wanted, list):
+        return (
+            isinstance(existing, list)
+            and len(existing) == len(wanted)
+            and all(_contains(e, w) for e, w in zip(existing, wanted))
+        )
+    return existing == wanted
+
+
+def _changed_fields(existing, payload):
+    """Top-level payload keys whose values differ from the stored test."""
+    return [k for k, v in payload.items() if not _contains((existing or {}).get(k), v)]
 
 
 def upsert_synthetic_test(public_id, test_type, payload):
@@ -361,7 +447,22 @@ def upsert_and_report(monitor_name, test_type, payload):
         _delete_synthetic_test(public_id)
         public_id = None
     if public_id:
-        print("{} already exists, updating with latest configuration.".format(monitor_name))
+        # Skip the PUT when Datadog already holds this configuration. Saving
+        # a test can reset its monitor, so an unchanged test that is failing
+        # (e.g. a certificate under its threshold) would alert again as a
+        # fresh "Triggered" on every sync run.
+        # Any field we cannot match (including type differences such as 30
+        # vs "30") falls through to a normal update, so the worst case is
+        # the previous behaviour.
+        existing = _get_synthetic_test(public_id, test_type)
+        changed = _changed_fields(existing, payload) if existing is not None else ["(unread)"]
+        if not changed:
+            print("{} unchanged, skipping update (public_id: {}).".format(monitor_name, public_id))
+            return public_id
+        print(
+            "{} already exists, updating with latest configuration "
+            "(changed: {}).".format(monitor_name, ", ".join(changed))
+        )
     else:
         print("{} not found, creating.".format(monitor_name))
 
