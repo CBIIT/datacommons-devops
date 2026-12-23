@@ -37,36 +37,34 @@ finds each text on the page (see monitors/synthetics/text_checks.py).
                    which test this is. The Datadog test name is built from
                    them, so keep them the same or a new test is created.
   URL              the page or API to test.
-  Click_Steps      ONLY the clicks a user makes, in order, split by |.
-                     Optional() Continue | Datasets
-                   "Optional()" in front = the test goes on if it is not there
-                   (a popup). Optional clicks do not open a new page.
-  Validation_Text  ONLY the texts that MUST be shown, split by |.
-                   Texts with no label are checked first, before any click.
-                   Write "After(<click>):" before the texts to check after
-                   that click, optional clicks too (the click name as in
-                   Click_Steps):
-                     After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
-                   A click with no checks after it needs no label.
+  Validation_Text  the clicks a user makes and the texts that MUST be
+                   shown, split by |, run left to right:
+                     Click(Datasets)             click Datasets
+                     Click(Datasets): Reference  click Datasets, then check
+                                                 Reference
+                     Reference                   check Reference
+                     Optional(Click(Continue))   click it if shown, else go
+                                                 on (a popup)
+                   A plain text is checked on the page as it is at that
+                   point (before any click: the page as it loads).
+                     Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference
                    URL-only test: the text must be in the response.
   Error_Text       ONLY the texts that must NOT be shown, split by |.
                    Page: checked at the end. URL-only: not in the response.
-                   Click_Steps, Validation_Text and Error_Text are for browser
-                   (page and journey) tests. Not used on an API test.
+                   Validation_Text and Error_Text are for browser (page and
+                   journey) tests. Not used on an API test.
   Endpoint_Query   an $http script for an API test, with ALL its checks:
                      assert.equal(response.statusCode, 200, '...');
                      assert.ok(Array.isArray(body), '...');
                      assert.ok(!response.body.includes('"error"'), '...');
                    (the last form = this text must NOT be in the response).
-                   On a page row it is the
-                   page's API check; write "Endpoint_query()" in Validation_Text to
-                   choose when it runs (else it runs after the clicks).
+                   On a page row it is the page's API check; it runs after
+                   the last click and its checks.
   Slack_Channel    where alerts go. Location: Public or Private.
 
-A text to check in Validation_Text can be:
-  plain text        a shown element whose text contains it; upper/lower
-                    case does not matter. A click needs the exact text.
-  Endpoint_query()  run the Endpoint_Query API check here.
+A text to check is plain text: a shown element whose text contains it.
+A click needs the exact text. Upper/lower case does not matter for either,
+nor for Click() and Optional(Click()).
 Do not use | inside a text.
 
 How the script finds a text: anywhere in the page body, including iframes,
@@ -78,18 +76,17 @@ menu, hidden elements) are skipped. Before a click, the test waits up to
 text split over several tags (type one part of it) or drawn in an image.
 
 Example (cBioPortal Portal):
-  Click_Steps      Optional() Continue | Datasets
-  Validation_Text  After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
+  Validation_Text  Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference
   Error_Text       Request has been terminated | Unsuccessful HTTP response
 Runs: Click Continue (if shown) -> Pediatric Cancer Studies shown -> Click
 Datasets -> Reference shown -> API check -> error texts not shown.
 
 Example (Datasharing Hub About ODS, checks only after the last click):
-  Click_Steps      Optional() Continue | About | About the Office of Data Sharing
-  Validation_Text  After(About the Office of Data Sharing): About the NCI
+  Validation_Text  Optional(Click(Continue)) | Click(About) |
+                   Click(About the Office of Data Sharing): About the NCI
                    Office of Data Sharing (ODS) | Joe Flores-Toro, Ph.D.
 
-Which test is made: Endpoint_Query alone -> API test; Click_Steps,
+Which test is made: Endpoint_Query alone -> API test;
 Validation_Text or Browser_Query on a page -> browser test; URL only ->
 simple HTTP test (Error_Text alone keeps it a simple HTTP test).
 An "SSL" test is added for the Prod row named Portal.
@@ -107,8 +104,7 @@ Browser_Query. Each list can be left out. List names can be in any case.
           'Check: Home Page Heading',
           'Explore Studies',
           'Check: Study Name',
-          'Check: Table has rows: //table//tbody/tr',
-          'Check: Endpoint_query()'
+          'Check: Table has rows: //table//tbody/tr'
       ],
       ERROR_TEXTS: [
           'Something went wrong'
@@ -124,17 +120,14 @@ Browser_Query. Each list can be left out. List names can be in any case.
                                heading). Pick a text that is not on the page
                                before the click, or it can pass too early.
            'Check: <step name>: <XPath>'  when text alone is not enough.
-           'Check: Endpoint_query()'  run the row's Endpoint_Query API check here.
-                               Without it, the API check runs after STEPS.
            '... (optional)'    the test goes on if it is not there, e.g. a
                                popup. Optional lines at the start of STEPS
                                run before the Validation_Text check.
   ERROR_TEXTS  texts that must NOT be on the page at the end.
   CHECKS   older form, still read: same as 'Check: ' lines at the end of
            STEPS.
-  Order in the test: reload, popup, Validation_Text, the rest of STEPS
-  (with 'Check: Endpoint_query()' where it is written; without it, the API check runs
-  after STEPS), ERROR_TEXTS.
+  Order in the test: reload, popup, Validation_Text, the rest of STEPS,
+  the Endpoint_Query API check, ERROR_TEXTS.
   Put a text that contains ' in double quotes. Do not add // comments.
   An unknown list name (e.g. a typo like ERROR_TEXT) is skipped with a
   WARNING in the run log, so check the log after adding a row.
@@ -457,7 +450,6 @@ def setSynthetics(input_url):
                 "text": row["Validation_Text"],
                 # Optional column; older copies of the CSV do not have it.
                 "error_text": row.get("Error_Text") or "",
-                "click_steps": row.get("Click_Steps") or "",
             }
             # On a web page row, an Endpoint_Query script checks the API behind
             # the page. It becomes a step in the browser test instead of an
@@ -473,7 +465,6 @@ def setSynthetics(input_url):
                 monitor_id = set_api_multistep_monitor.setmonitor(project, tier, api, notification)
             elif (
                 api["browser_query"]
-                or api["click_steps"]
                 or api["text"]
                 or api["api_check_script"]
             ):

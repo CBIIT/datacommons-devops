@@ -3,22 +3,19 @@ Generic page checks built from plain text in the CSV. Teams type text only;
 every XPath is built here, so no project needs XPath or code.
 
 CSV columns used (all optional, any project):
-  Click_Steps      ONLY the clicks, in order, split by |
-                     Optional() Continue | Datasets
-  Validation_Text  ONLY the texts that must be shown, split by |.
-                   Texts with no label are checked first, on the page as it
-                   loads, before any click. To check after a click (also an
-                   optional one) write "After(<click>):"; the texts from
-                   there are checked after that click (until the next label):
-                     After(Continue): Pediatric Cancer Studies | After(Datasets): Reference | Endpoint_query()
-                   = after Continue: "Pediatric Cancer Studies", then
-                     after Datasets: "Reference" and the Endpoint_Query API check.
-                   A click with no checks after it needs no label.
+  Validation_Text  the clicks and the texts that must be shown, split by |,
+                   run left to right:
+                     Click(Datasets)            click Datasets
+                     Click(Datasets): Reference click Datasets, check Reference
+                     Reference                  check Reference
+                     Optional(Click(Continue))  click it if shown (a popup)
+                   A plain text is checked on the page as it is at that
+                   point (before any click: the page as it loads).
+                     Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference
   Error_Text       ONLY the texts that must NOT be shown, split by |
 
-A text to check can be:
-  plain text          an element showing it (upper/lower case ignored)
-  Endpoint_query()    run the row's Endpoint_Query API check at this point
+A text to check is plain text: an element showing it (upper/lower case
+ignored).
 
 Where the text can be: anywhere in the page body, including iframes, the
 banner, menus, footer, open dropdowns, chart labels, and the alt /
@@ -69,10 +66,6 @@ _CLICK_SELF = (
     " or @role[contains('|button|link|menuitem|tab|checkbox|',concat('|',.,'|'))]"
 )
 CLICKABLE = "[ancestor-or-self::*[position()<4][{}]]".format(_CLICK_SELF)
-
-# "Optional()" in front of a click: click it if shown, else go on.
-_OPTIONAL_RE = re.compile(r"^\s*optional\s*\(\s*\)\s*", re.IGNORECASE)
-
 
 def _literal(text):
     """XPath string literal for any text, even one with both ' and "."""
@@ -151,78 +144,56 @@ def split(value, sep="|"):
     return [t.strip() for t in (value or "").split(sep) if t.strip()]
 
 
-def parse_click_steps(value):
+# One Validation_Text item that clicks:
+#   Click(<text>)                       click it
+#   Click(<text>): <check>              click it, then check <check>
+#   Optional(Click(<text>))             click it if shown, else go on (a popup)
+#   Optional(Click(<text>)): <check>    the same, then check <check>
+# Upper/lower case and spaces around the brackets and ":" are ignored. The
+# name ends at the first ")" (or "))" for Optional) followed by ":" or the
+# end of the item, so a name may hold its own brackets:
+#   Click(Open Pediatric Cancer (OpenPedCan) v15).
+_CLICK_RE = re.compile(
+    r"^click\s*\((?P<name>.*?)\)\s*(?::(?P<text>.*))?$",
+    re.IGNORECASE | re.DOTALL,
+)
+_OPTIONAL_CLICK_RE = re.compile(
+    r"^optional\s*\(\s*click\s*\((?P<name>.*?)\)\s*\)\s*(?::(?P<text>.*))?$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def parse_validation(value):
     """
-    Click_Steps cell -> [(click text, optional)], in order.
-      "Optional() Continue | Datasets" -> [("Continue", True), ("Datasets", False)]
+    Validation_Text cell -> the steps in the order written:
+      ("check", text) or ("click", text, optional).
+    Items are split by "|". A plain text is checked on the page as it is
+    at that point: before any click it is the page as it loads, after a
+    click it is the page after that click.
+      "Welcome | Optional(Click(Continue)) | Click(Datasets): Reference | Studies"
+      -> [("check", "Welcome"), ("click", "Continue", True),
+          ("click", "Datasets", False), ("check", "Reference"),
+          ("check", "Studies")]
     """
     out = []
-    for click in split(value, "|"):
-        optional = bool(_OPTIONAL_RE.match(click))
-        click = _OPTIONAL_RE.sub("", click, count=1).strip()
-        if click:
-            out.append((click, optional))
+    for item in split(value, "|"):
+        click = _OPTIONAL_CLICK_RE.match(item)
+        optional = bool(click)
+        if not click:
+            click = _CLICK_RE.match(item)
+        if click and click.group("name").strip():
+            out.append(("click", click.group("name").strip(), optional))
+            text = (click.group("text") or "").strip()
+            if text:
+                out.append(("check", text))
+        else:
+            out.append(("check", item))
     return out
 
 
-# "After(<click>):" at the start of a Validation_Text item.
-_AFTER_RE = re.compile(r"^after\s*\(", re.IGNORECASE)
-_AFTER_END_RE = re.compile(r"^\s*\)\s*:")
-
-
-def parse_validation(value, clicks):
-    """
-    Validation_Text cell -> (texts for the first page,
-                             {click number: texts checked after it},
-                             "After(...)" labels that name no click).
-    `clicks` are the Click_Steps texts, in order.
-      "Home Page | After(Datasets): Reference | Endpoint_query()"
-      with clicks ["Continue", "Datasets"]
-      -> (["Home Page"], {1: ["Reference", "Endpoint_query()"]}, [])
-    """
-    first, after, unknown = [], {}, []
-    target, last = first, -1
-    for item in split(value, "|"):
-        label = _AFTER_RE.match(item)
-        if label:
-            rest = item[label.end():].lstrip()
-            # The click name inside the brackets, as in Click_Steps; spaces
-            # before or after it are ignored. The longest name wins (a name
-            # may hold its own brackets). A click repeated in Click_Steps: the next
-            # one after the last label.
-            found, end = None, None
-            for i, click in enumerate(clicks):
-                close = _AFTER_END_RE.match(rest[len(click):])
-                if i > last and rest[: len(click)].lower() == click.lower() and close:
-                    if found is None or len(click) > len(clicks[found]):
-                        found, end = i, len(click) + close.end()
-            if found is not None:
-                last = found
-                target = after.setdefault(found, [])
-                item = rest[end:].strip()
-            else:
-                close = re.search(r"\)\s*:", rest)
-                if close:
-                    unknown.append(rest[: close.start()].strip())
-                    target = []  # its texts have no click to follow; skipped
-                    item = rest[close.end():].strip()
-        if item:
-            target.append(item)
-    return first, after, unknown
-
-
-def is_after_label(text):
-    """True if a Validation_Text item starts with After(...)."""
-    return bool(_AFTER_RE.match(text.strip()))
-
-
-API_KEYWORD = "endpoint_query()"
-
-
-def is_api(text):
-    """True for the keyword Endpoint_query() (upper/lower case and spaces
-    ignored): run the row's Endpoint_Query API check at this point."""
-    return "".join(text.split()).lower() == API_KEYWORD
+def has_click(value):
+    """True if a Validation_Text cell has a Click(...) item."""
+    return any(step[0] == "click" for step in parse_validation(value))
 
 
 def check(text):
