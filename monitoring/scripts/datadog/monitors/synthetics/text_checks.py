@@ -11,8 +11,9 @@ CSV columns used (all optional, any project):
                      Optional(Click(Continue))  click it if shown (a popup)
                    A plain text is checked on the page as it is at that
                    point (before any click: the page as it loads).
-                     Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference
-  Error_Text       ONLY the texts that must NOT be shown, split by |
+                     Error(Something went wrong) this text must NOT be
+                                                shown; checked at the end
+                     Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference | Error(Request has been terminated)
 
 A text to check is plain text: an element showing it (upper/lower case
 ignored).
@@ -161,6 +162,31 @@ _OPTIONAL_CLICK_RE = re.compile(
     r"^optional\s*\(\s*click\s*\((?P<name>.*?)\)\s*\)\s*(?::(?P<text>.*))?$",
     re.IGNORECASE | re.DOTALL,
 )
+
+
+# "Error(<text>)": <text> must NOT be on the page (or in the response).
+# The keyword's case is ignored; the text inside keeps its exact case.
+_ERROR_RE = re.compile(r"^error\s*\((?P<text>.*)\)$", re.IGNORECASE | re.DOTALL)
+
+
+def split_errors(value):
+    """
+    Validation_Text cell -> (the cell without its Error(...) items,
+                             the Error(...) texts joined by "|").
+    A cell with no Error(...) item is returned unchanged.
+      "Click(Datasets): Reference | Error(Request has been terminated)"
+      -> ("Click(Datasets): Reference", "Request has been terminated")
+    """
+    keep, errors = [], []
+    for item in split(value, "|"):
+        error = _ERROR_RE.match(item)
+        if error and error.group("text").strip():
+            errors.append(error.group("text").strip())
+        else:
+            keep.append(item)
+    if not errors:
+        return value or "", ""
+    return " | ".join(keep), " | ".join(errors)
 
 
 def parse_validation(value):

@@ -1,5 +1,5 @@
-Project_Name,Project_Acronym,Program,Tier,Endpoint_Name,URL,Endpoint_Query,Validation_Text,Slack_Channel,Alert_Email,Monitored_Resources,Browser_Query,Downtime_Start,Downtime_End,Downtime_TZ,Downtime_Days,Location,Error_Text
-Population Sciences Data Commons,Popsci,CRDC,prod,Portal,https://populationsciences.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-prod-popsci,,,,,,,,Public,
+Project_Name,Project_Acronym,Program,Tier,Endpoint_Name,URL,Endpoint_Query,Validation_Text,Slack_Channel,Alert_Email,Monitored_Resources,Browser_Query,Downtime_Start,Downtime_End,Downtime_TZ,Downtime_Days,Location
+Population Sciences Data Commons,Popsci,CRDC,prod,Portal,https://populationsciences.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-prod-popsci,,,,,,,,Public
 Population Sciences Data Commons,Popsci,CRDC,prod,API-OS,https://populationsciences.datacommons.cancer.gov/v1/public-graphql/,"var assert = require('assert');
 
 $http.post('https://populationsciences.datacommons.cancer.gov/v1/graphql/',
@@ -23,8 +23,8 @@ $http.post('https://populationsciences.datacommons.cancer.gov/v1/graphql/',
     assert.ok('studyFiles' in body.data);
 
   }
-);",,Expand_Data_Commons-crdc-prod-popsci,,,,,,,,Public,
-Population Sciences Data Commons,Popsci,CRDC,dev,Portal,https://populationsciences-dev.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-subprod-popsci,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-prod-popsci,,,,,,,,Public
+Population Sciences Data Commons,Popsci,CRDC,dev,Portal,https://populationsciences-dev.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-subprod-popsci,,,,,,,,Private
 Population Sciences Data Commons,Popsci,CRDC,dev,API-OS,https://populationsciences-dev.datacommons.cancer.gov/v1/public-graphql/,"var assert = require('assert');
 
 $http.post('https://populationsciences-dev.datacommons.cancer.gov/v1/graphql/',
@@ -48,8 +48,8 @@ $http.post('https://populationsciences-dev.datacommons.cancer.gov/v1/graphql/',
     assert.ok('studyFiles' in body.data);
 
   }
-);",,C07E28M8R7T,,,,,,,,Private,
-Population Sciences Data Commons,Popsci,CRDC,qa,Portal,https://populationsciences-qa.datacommons.cancer.gov/,,Population,C07E28Expand_Data_Commons-crdc-subprod-popsciM8R7T,,,,,,,,Private,
+);",,C07E28M8R7T,,,,,,,,Private
+Population Sciences Data Commons,Popsci,CRDC,qa,Portal,https://populationsciences-qa.datacommons.cancer.gov/,,Population,C07E28Expand_Data_Commons-crdc-subprod-popsciM8R7T,,,,,,,,Private
 Population Sciences Data Commons,Popsci,CRDC,qa,API-OS,https://populationsciences-qa.datacommons.cancer.gov/v1/public-graphql/,"var assert = require('assert');
 
 $http.post('https://populationsciences-qa.datacommons.cancer.gov/v1/graphql/',
@@ -73,8 +73,8 @@ $http.post('https://populationsciences-qa.datacommons.cancer.gov/v1/graphql/',
     assert.ok('studyFiles' in body.data);
 
   }
-);",,C07E28M8R7T,,,,,,,,Private,
-Population Sciences Data Commons,Popsci,CRDC,stage,Portal,https://populationsciences-stage.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-subprod-popsci,,,,,,,,Private,
+);",,C07E28M8R7T,,,,,,,,Private
+Population Sciences Data Commons,Popsci,CRDC,stage,Portal,https://populationsciences-stage.datacommons.cancer.gov/,,Population,Expand_Data_Commons-crdc-subprod-popsci,,,,,,,,Private
 Population Sciences Data Commons,Popsci,CRDC,stage,API-OS,https://populationsciences-stage.datacommons.cancer.gov/v1/public-graphql/,"var assert = require('assert');
 
 $http.post('https://populationsciences-stage.datacommons.cancer.gov/v1/graphql/',
@@ -98,9 +98,9 @@ $http.post('https://populationsciences-stage.datacommons.cancer.gov/v1/graphql/'
     assert.ok('studyFiles' in body.data);
 
   }
-);",,C07E28M8R7T,,,,,,,,Private,
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Portal,https://cbioportal.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(NCI-COG Pediatric MATCH Precision Medicine Clinical Trial) | Click(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response
+);",,C07E28M8R7T,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Portal,https://cbioportal.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference | Error(Request has been terminated) | Error(Unsuccessful HTTP response) | Error(Parser is unable to parse the response),Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,Study Summary,https://cbioportal.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(NCI-COG Pediatric MATCH Precision Medicine Clinical Trial) | Click(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Error(Request has been terminated) | Error(Unsuccessful HTTP response) | Error(Parser is unable to parse the response),Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Cancer Types,https://cbioportal-api.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
@@ -124,7 +124,7 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/cancer-types',
     assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,
+);",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Prod,API Public Virtual Studies,https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
 
 $http.get('https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies',
@@ -146,9 +146,9 @@ $http.get('https://cbioportal-api.ccdi.cancer.gov/api/public_virtual_studies',
     assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public,
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Portal,https://cbioportal-dev.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(NCI-COG Pediatric MATCH Precision Medicine Clinical Trial) | Click(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response
+);",,Expand_Data_Commons-ccdi-prod-cbio,,,,,,,,Public
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Portal,https://cbioportal-dev.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference | Error(Request has been terminated) | Error(Unsuccessful HTTP response) | Error(Parser is unable to parse the response),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,Study Summary,https://cbioportal-dev.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(NCI-COG Pediatric MATCH Precision Medicine Clinical Trial) | Click(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Error(Request has been terminated) | Error(Unsuccessful HTTP response) | Error(Parser is unable to parse the response),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Cancer Types,https://cbioportal-api-dev.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
@@ -172,7 +172,7 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/cancer-types',
     assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Dev,API Public Virtual Studies,https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies',
@@ -194,9 +194,9 @@ $http.get('https://cbioportal-api-dev.ccdi.cancer.gov/api/public_virtual_studies
     assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Portal,https://cbioportal-qa.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(NCI-COG Pediatric MATCH Precision Medicine Clinical Trial) | Click(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Portal,https://cbioportal-qa.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference | Error(Request has been terminated) | Error(Unsuccessful HTTP response) | Error(Parser is unable to parse the response),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,Study Summary,https://cbioportal-qa.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(NCI-COG Pediatric MATCH Precision Medicine Clinical Trial) | Click(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Error(Request has been terminated) | Error(Unsuccessful HTTP response) | Error(Parser is unable to parse the response),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Cancer Types,https://cbioportal-api-qa.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
@@ -220,7 +220,7 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/cancer-types',
     assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Qa,API Public Virtual Studies,https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies',
@@ -242,9 +242,9 @@ $http.get('https://cbioportal-api-qa.ccdi.cancer.gov/api/public_virtual_studies'
     assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Portal,https://cbioportal-stage.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response
-cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(NCI-COG Pediatric MATCH Precision Medicine Clinical Trial) | Click(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,Request has been terminated | Unsuccessful HTTP response | Parser is unable to parse the response
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Portal,https://cbioportal-stage.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference | Error(Request has been terminated) | Error(Unsuccessful HTTP response) | Error(Parser is unable to parse the response),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
+cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,Study Summary,https://cbioportal-stage.ccdi.cancer.gov,,Optional(Click(Continue)): Pediatric Cancer Studies | Click(NCI-COG Pediatric MATCH Precision Medicine Clinical Trial) | Click(Explore Selected Studies): NCI-COG Pediatric MATCH Precision Medicine Clinical Trial | Error(Request has been terminated) | Error(Unsuccessful HTTP response) | Error(Parser is unable to parse the response),Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Cancer Types,https://cbioportal-api-stage.ccdi.cancer.gov,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
@@ -268,7 +268,7 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/cancer-types',
     assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 cBioPortal for Cancer Genomics,cbioportal,CCDI,Stage,API Public Virtual Studies,https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies,"var assert = require('assert');
 
 $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studies',
@@ -290,7 +290,7 @@ $http.get('https://cbioportal-api-stage.ccdi.cancer.gov/api/public_virtual_studi
     assert.ok(!response.body.includes('<html'), 'Response is an HTML page, not JSON.');
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-cbio,,,,,,,,Private
 Cancer Data Aggregator,CDA,CRDC,Prod,API,https://cda.datacommons.cancer.gov/,"var assert = require('assert');
 
 $http.get('https://cda.datacommons.cancer.gov/columns/',
@@ -313,7 +313,7 @@ $http.get('https://cda.datacommons.cancer.gov/columns/',
     assert.ok('nullable' in firstObj, 'Expected object to have nullable key.');
     assert.ok('description' in firstObj, 'Expected object to have description key.');
   }
-);",,Expand_Data_Commons-crdc-prod-cda,,,,,,,,Public,
+);",,Expand_Data_Commons-crdc-prod-cda,,,,,,,,Public
 Cancer Data Aggregator,CDA,CRDC,Dev,API,https://cda-dev.datacommons.cancer.gov/,"var assert = require('assert');
 
 $http.get('https://cda-dev.datacommons.cancer.gov/columns/',
@@ -336,7 +336,7 @@ $http.get('https://cda-dev.datacommons.cancer.gov/columns/',
     assert.ok('nullable' in firstObj, 'Expected object to have nullable key.');
     assert.ok('description' in firstObj, 'Expected object to have description key.');
   }
-);",,Expand_Data_Commons-crdc-subprod-cda,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-cda,,,,,,,,Private
 Cancer Data Aggregator,CDA,CRDC,Qa,API,https://cda-qa.datacommons.cancer.gov/,"var assert = require('assert');
 
 $http.get('https://cda-qa.datacommons.cancer.gov/columns/',
@@ -359,7 +359,7 @@ $http.get('https://cda-qa.datacommons.cancer.gov/columns/',
     assert.ok('nullable' in firstObj, 'Expected object to have nullable key.');
     assert.ok('description' in firstObj, 'Expected object to have description key.');
   }
-);",,Expand_Data_Commons-crdc-subprod-cda,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-cda,,,,,,,,Private
 Cancer Data Aggregator,CDA,CRDC,Stage,API,https://cda-stage.datacommons.cancer.gov/,"var assert = require('assert');
 
 $http.get('https://cda-stage.datacommons.cancer.gov/columns/',
@@ -382,8 +382,8 @@ $http.get('https://cda-stage.datacommons.cancer.gov/columns/',
     assert.ok('nullable' in firstObj, 'Expected object to have nullable key.');
     assert.ok('description' in firstObj, 'Expected object to have description key.');
   }
-);",,Expand_Data_Commons-crdc-subprod-cda,,,,,,,,Private,
-Metamodel Database,mdb,CCDI,Dev,Portal,https://sts-dev.cancer.gov/docs,,,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-cda,,,,,,,,Private
+Metamodel Database,mdb,CCDI,Dev,Portal,https://sts-dev.cancer.gov/docs,,,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
 Metamodel Database,mdb,CCDI,Dev,API,https://sts-dev.cancer.gov/v2/models/count,"var assert = require('assert');
 
 $http.get('https://sts-dev.cancer.gov/v2/models/count',
@@ -403,7 +403,7 @@ $http.get('https://sts-dev.cancer.gov/v2/models/count',
     console.log('Count:', count);
 
   }
-);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
+);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
 Metamodel Database,mdb,CCDI,Dev,API2,https://sts-dev.cancer.gov/v2/models/,"var assert = require('assert');
 
 $http.get('https://sts-dev.cancer.gov/v2/models/',
@@ -424,8 +424,8 @@ $http.get('https://sts-dev.cancer.gov/v2/models/',
     assert.ok('handle' in firstObj, 'Expected object to have handle key');
 
   }
-);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
-Metamodel Database,mdb,CCDI,Qa,Portal,https://sts-qa.cancer.gov/docs,,,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
+);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
+Metamodel Database,mdb,CCDI,Qa,Portal,https://sts-qa.cancer.gov/docs,,,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
 Metamodel Database,mdb,CCDI,Qa,API,https://sts-qa.cancer.gov/v2/models/count,"var assert = require('assert');
 
 $http.get('https://sts-qa.cancer.gov/v2/models/count',
@@ -445,7 +445,7 @@ $http.get('https://sts-qa.cancer.gov/v2/models/count',
     console.log('Count:', count);
 
   }
-);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
+);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
 Metamodel Database,mdb,CCDI,Qa,API2,https://sts-qa.cancer.gov/v2/models/,"var assert = require('assert');
 
 $http.get('https://sts-qa.cancer.gov/v2/models/',
@@ -466,8 +466,8 @@ $http.get('https://sts-qa.cancer.gov/v2/models/',
     assert.ok('handle' in firstObj, 'Expected object to have handle key');
 
   }
-);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
-Metamodel Database,mdb,CCDI,Stage,Portal,https://sts-stage.cancer.gov/docs,,,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
+);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
+Metamodel Database,mdb,CCDI,Stage,Portal,https://sts-stage.cancer.gov/docs,,,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
 Metamodel Database,mdb,CCDI,Stage,API,https://sts-stage.cancer.gov/v2/models/count,"var assert = require('assert');
 
 $http.get('https://sts-stage.cancer.gov/v2/models/count',
@@ -487,7 +487,7 @@ $http.get('https://sts-stage.cancer.gov/v2/models/count',
     console.log('Count:', count);
 
   }
-);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
+);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
 Metamodel Database,mdb,CCDI,Stage,API2,https://sts-stage.cancer.gov/v2/models/,"var assert = require('assert');
 
 $http.get('https://sts-stage.cancer.gov/v2/models/',
@@ -508,8 +508,8 @@ $http.get('https://sts-stage.cancer.gov/v2/models/',
     assert.ok('handle' in firstObj, 'Expected object to have handle key');
 
   }
-);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private,
-Metamodel Database,mdb,CCDI,Prod,Portal,https://sts.cancer.gov/docs,,,Expand_Data_Commons-mdb-prod-systems-alert,,,,,,,,Private,
+);",,Expand_Data_Commons-mdb-non-prod-systems-alert,,,,,,,,Private
+Metamodel Database,mdb,CCDI,Prod,Portal,https://sts.cancer.gov/docs,,,Expand_Data_Commons-mdb-prod-systems-alert,,,,,,,,Private
 Metamodel Database,mdb,CCDI,Prod,API,https://sts.cancer.gov/v2/models/count,"var assert = require('assert');
 $http.get('https://sts.cancer.gov/v2/models/count',
   function (err, response, body) {
@@ -524,7 +524,7 @@ $http.get('https://sts.cancer.gov/v2/models/count',
     assert.ok(count > 0, 'Count should be greater than 0');
     console.log('Count:', count);
   }
-);",,Expand_Data_Commons-mdb-prod-systems-alert,,,,,,,,Private,
+);",,Expand_Data_Commons-mdb-prod-systems-alert,,,,,,,,Private
 Metamodel Database,mdb,CCDI,Prod,API2,https://sts.cancer.gov/v2/models/,"var assert = require('assert');
 $http.get('https://sts.cancer.gov/v2/models/',
   function (err, response, body) {
@@ -538,8 +538,8 @@ $http.get('https://sts.cancer.gov/v2/models/',
     const firstObj = body[0];
     assert.ok('handle' in firstObj, 'Expected object to have handle key');
   }
-);",,Expand_Data_Commons-mdb-prod-systems-alert,,,,,,,,Private,
-General commons,gen,CRDC,Prod,Portal,https://general.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-prod-cds,,,,,,,,Public,
+);",,Expand_Data_Commons-mdb-prod-systems-alert,,,,,,,,Private
+General commons,gen,CRDC,Prod,Portal,https://general.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-prod-cds,,,,,,,,Public
 General commons,gen,CRDC,Prod,API,https://general.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://general.datacommons.cancer.gov/version',
@@ -557,8 +557,8 @@ $http.get('https://general.datacommons.cancer.gov/version',
     assert.ok('version' in parsedBody, 'Expected object to have version key');
 
   }
-);",,Expand_Data_Commons-crdc-prod-cds,,,,,,,,Public,
-General commons,gen,CRDC,Stage,Portal,https://general-stage.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Public,
+);",,Expand_Data_Commons-crdc-prod-cds,,,,,,,,Public
+General commons,gen,CRDC,Stage,Portal,https://general-stage.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Public
 General commons,gen,CRDC,Stage,API,https://general-stage.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://general-stage.datacommons.cancer.gov/version',
@@ -576,8 +576,8 @@ $http.get('https://general-stage.datacommons.cancer.gov/version',
     assert.ok('version' in parsedBody, 'Expected object to have version key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Public,
-General commons,gen,CRDC,Qa,Portal,https://general-qa.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Public
+General commons,gen,CRDC,Qa,Portal,https://general-qa.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private
 General commons,gen,CRDC,Qa,API,https://general-qa.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://general-qa.datacommons.cancer.gov/version',
@@ -595,8 +595,8 @@ $http.get('https://general-qa.datacommons.cancer.gov/version',
     assert.ok('version' in parsedBody, 'Expected object to have version key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private,
-General commons,gen,CRDC,Qa2,Portal,https://general-qa2.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private
+General commons,gen,CRDC,Qa2,Portal,https://general-qa2.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private
 General commons,gen,CRDC,Qa2,API,https://general-qa2.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://general-qa2.datacommons.cancer.gov/version',
@@ -614,8 +614,8 @@ $http.get('https://general-qa2.datacommons.cancer.gov/version',
     assert.ok('version' in parsedBody, 'Expected object to have version key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private,
-General commons,gen,CRDC,Dev,Portal,https://general-dev.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private
+General commons,gen,CRDC,Dev,Portal,https://general-dev.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private
 General commons,gen,CRDC,Dev,API,https://general-dev.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://general-dev.datacommons.cancer.gov/version',
@@ -633,8 +633,8 @@ $http.get('https://general-dev.datacommons.cancer.gov/version',
     assert.ok('version' in parsedBody, 'Expected object to have version key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private,
-General commons,gen,CRDC,Dev2,Portal,https://general-dev2.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private
+General commons,gen,CRDC,Dev2,Portal,https://general-dev2.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private
 General commons,gen,CRDC,Dev2,API,https://general-dev2.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://general-dev2.datacommons.cancer.gov/version',
@@ -652,9 +652,9 @@ $http.get('https://general-dev2.datacommons.cancer.gov/version',
     assert.ok('version' in parsedBody, 'Expected object to have version key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private,
-Cancer Research Data Commons Hub,crdc-hub,CRDC,Prod,Portal,https://hub.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-prod-system-alerts,,,,,,,,Public,
-Cancer Research Data Commons Hub,crdc-hub,CRDC,Stage,Portal,https://hub-stage.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Public,
+);",,Expand_Data_Commons-crdc-subprod-cds,,,,,,,,Private
+Cancer Research Data Commons Hub,crdc-hub,CRDC,Prod,Portal,https://hub.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-prod-system-alerts,,,,,,,,Public
+Cancer Research Data Commons Hub,crdc-hub,CRDC,Stage,Portal,https://hub-stage.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Public
 Cancer Research Data Commons Hub,crdc-hub,CRDC,Prod,API,https://hub.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://hub.datacommons.cancer.gov/version',
@@ -673,7 +673,7 @@ $http.get('https://hub.datacommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdcdh-prod-system-alerts,,,,,,,,Public,
+);",,Expand_Data_Commons-crdcdh-prod-system-alerts,,,,,,,,Public
 Cancer Research Data Commons Hub,crdc-hub,CRDC,Stage,API,https://hub-stage.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://hub-stage.datacommons.cancer.gov/version',
@@ -692,8 +692,8 @@ $http.get('https://hub-stage.datacommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Public,
-Cancer Research Data Commons Hub,crdc-hub,CRDC,Qa,Portal,https://hub-qa.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private,
+);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Public
+Cancer Research Data Commons Hub,crdc-hub,CRDC,Qa,Portal,https://hub-qa.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private
 Cancer Research Data Commons Hub,crdc-hub,CRDC,Qa,API,https://hub-qa.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://hub-qa.datacommons.cancer.gov/version',
@@ -712,8 +712,8 @@ $http.get('https://hub-qa.datacommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private,
-Cancer Research Data Commons Hub,crdc-hub,CRDC,Qa2,Portal,https://hub-qa2.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private,
+);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private
+Cancer Research Data Commons Hub,crdc-hub,CRDC,Qa2,Portal,https://hub-qa2.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private
 Cancer Research Data Commons Hub,crdc-hub,CRDC,Qa2,API,https://hub-qa2.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://hub-qa2.datacommons.cancer.gov/version',
@@ -732,8 +732,8 @@ $http.get('https://hub-qa2.datacommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private,
-Cancer Research Data Commons Hub,crdc-hub,CRDC,Dev,Portal,https://hub-dev.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private,
+);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private
+Cancer Research Data Commons Hub,crdc-hub,CRDC,Dev,Portal,https://hub-dev.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private
 Cancer Research Data Commons Hub,crdc-hub,CRDC,Dev,API,https://hub-dev.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://hub-dev.datacommons.cancer.gov/version',
@@ -752,8 +752,8 @@ $http.get('https://hub-dev.datacommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private,
-Cancer Research Data Commons Hub,crdc-hub,CRDC,Dev2,Portal,https://hub-dev2.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private,
+);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private
+Cancer Research Data Commons Hub,crdc-hub,CRDC,Dev2,Portal,https://hub-dev2.datacommons.cancer.gov,,,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private
 Cancer Research Data Commons Hub,crdc-hub,CRDC,Dev2,API,https://hub-dev2.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://hub-dev2.datacommons.cancer.gov/version',
@@ -772,9 +772,9 @@ $http.get('https://hub-dev2.datacommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private,
-Cancer Research Data Commons Hub,ctdc,CRDC,Prod,Portal,https://clinical.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-ctdc,,,,,,,,Public,
-Cancer Research Data Commons Hub,ctdc,CRDC,Stage,Portal,https://clinical-stage.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-ctdc,,,,,,,,Private,
+);",,Expand_Data_Commons-crdcdh-system-alerts,,,,18:00,7:40,America/New_York,,Private
+Cancer Research Data Commons Hub,ctdc,CRDC,Prod,Portal,https://clinical.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-ctdc,,,,,,,,Public
+Cancer Research Data Commons Hub,ctdc,CRDC,Stage,Portal,https://clinical-stage.datacommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-ctdc,,,,,,,,Private
 Cancer Research Data Commons Hub,ctdc,CRDC,Prod,API,https://clinical.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://clinical.datacommons.cancer.gov/version',
@@ -793,7 +793,7 @@ $http.get('https://clinical.datacommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-ctdc,,,,,,,,Public,
+);",,Expand_Data_Commons-crdc-subprod-ctdc,,,,,,,,Public
 Cancer Research Data Commons Hub,ctdc,CRDC,Stage,API,https://clinical-stage.datacommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://clinical-stage.datacommons.cancer.gov/version',
@@ -812,9 +812,9 @@ $http.get('https://clinical-stage.datacommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-ctdc,,,,,,,,Private,
-Cancer Research Data Commons Hub,icdc,CRDC,Prod,Portal,https://caninecommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-icdc,,,,,,,,Public,
-Cancer Research Data Commons Hub,icdc,CRDC,Stage,Portal,https://caninecommons-stage.cancer.gov,,,Expand_Data_Commons-crdc-subprod-icdc,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-ctdc,,,,,,,,Private
+Cancer Research Data Commons Hub,icdc,CRDC,Prod,Portal,https://caninecommons.cancer.gov,,,Expand_Data_Commons-crdc-subprod-icdc,,,,,,,,Public
+Cancer Research Data Commons Hub,icdc,CRDC,Stage,Portal,https://caninecommons-stage.cancer.gov,,,Expand_Data_Commons-crdc-subprod-icdc,,,,,,,,Private
 Cancer Research Data Commons Hub,icdc,CRDC,Prod,API,https://caninecommons.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://caninecommons.cancer.gov/version',
@@ -833,7 +833,7 @@ $http.get('https://caninecommons.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-icdc,,,,,,,,Public,
+);",,Expand_Data_Commons-crdc-subprod-icdc,,,,,,,,Public
 Cancer Research Data Commons Hub,icdc,CRDC,Stage,API,https://caninecommons-stage.cancer.gov/version,"var assert = require('assert');
 
 $http.get('https://caninecommons-stage.cancer.gov/version',
@@ -852,8 +852,8 @@ $http.get('https://caninecommons-stage.cancer.gov/version',
     assert.ok('date' in parsedBody, 'Expected object to have date key');
 
   }
-);",,Expand_Data_Commons-crdc-subprod-icdc,,,,,,,,Private,
-CCDI C3DC,c3dc,CCDI,dev,Portal,https://clinicalcommons-dev.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
+);",,Expand_Data_Commons-crdc-subprod-icdc,,,,,,,,Private
+CCDI C3DC,c3dc,CCDI,dev,Portal,https://clinicalcommons-dev.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
 CCDI C3DC,c3dc,CCDI,dev,API,https://clinicalcommons-dev.ccdi.cancer.gov/v1/graphql/,"var assert = require('assert');
 
 $http.post('https://clinicalcommons-dev.ccdi.cancer.gov/v1/graphql/',
@@ -877,7 +877,7 @@ $http.post('https://clinicalcommons-dev.ccdi.cancer.gov/v1/graphql/',
     assert.ok('numberOfParticipants' in body.data);
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
 CCDI C3DC,c3dc,CCDI,dev,API Participant Read,https://clinicalcommons-dev.ccdi.cancer.gov/v1/graphql/,"var assert = require('assert');
 $http.post('https://clinicalcommons-dev.ccdi.cancer.gov/v1/graphql/',
   {
@@ -904,8 +904,8 @@ $http.post('https://clinicalcommons-dev.ccdi.cancer.gov/v1/graphql/',
       assert.ok(rows[0][field].trim().length > 0, field + ' should not be empty');
     });
   }
-);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
-CCDI C3DC,c3dc,CCDI,qa,Portal,https://clinicalcommons-qa.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
+CCDI C3DC,c3dc,CCDI,qa,Portal,https://clinicalcommons-qa.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
 CCDI C3DC,c3dc,CCDI,qa,API,https://clinicalcommons-qa.ccdi.cancer.gov/v1/graphql/,"var assert = require('assert');
 
 $http.post('https://clinicalcommons-qa.ccdi.cancer.gov/v1/graphql/',
@@ -929,7 +929,7 @@ $http.post('https://clinicalcommons-qa.ccdi.cancer.gov/v1/graphql/',
     assert.ok('numberOfParticipants' in body.data);
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
 CCDI C3DC,c3dc,CCDI,qa,API Participant Read,https://clinicalcommons-qa.ccdi.cancer.gov/v1/graphql/,"var assert = require('assert');
 $http.post('https://clinicalcommons-qa.ccdi.cancer.gov/v1/graphql/',
   {
@@ -956,8 +956,8 @@ $http.post('https://clinicalcommons-qa.ccdi.cancer.gov/v1/graphql/',
       assert.ok(rows[0][field].trim().length > 0, field + ' should not be empty');
     });
   }
-);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
-CCDI C3DC,c3dc,CCDI,Stage,Portal,https://clinicalcommons-stage.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
+CCDI C3DC,c3dc,CCDI,Stage,Portal,https://clinicalcommons-stage.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
 CCDI C3DC,c3dc,CCDI,Stage,API,https://clinicalcommons-stage.ccdi.cancer.gov/v1/graphql/,"var assert = require('assert');
 
 $http.post('https://clinicalcommons-stage.ccdi.cancer.gov/v1/graphql/',
@@ -981,7 +981,7 @@ $http.post('https://clinicalcommons-stage.ccdi.cancer.gov/v1/graphql/',
     assert.ok('numberOfParticipants' in body.data);
 
   }
-);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
 CCDI C3DC,c3dc,CCDI,Stage,API Participant Read,https://clinicalcommons-stage.ccdi.cancer.gov/v1/graphql/,"var assert = require('assert');
 $http.post('https://clinicalcommons-stage.ccdi.cancer.gov/v1/graphql/',
   {
@@ -1008,8 +1008,8 @@ $http.post('https://clinicalcommons-stage.ccdi.cancer.gov/v1/graphql/',
       assert.ok(rows[0][field].trim().length > 0, field + ' should not be empty');
     });
   }
-);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private,
-CCDI C3DC,c3dc,CCDI,Prod,Portal,https://clinicalcommons.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-prod-c3dc,,,,,,,,Public,
+);",,Expand_Data_Commons-ccdi-subprod-c3dc,,,,,,,,Private
+CCDI C3DC,c3dc,CCDI,Prod,Portal,https://clinicalcommons.ccdi.cancer.gov,,,Expand_Data_Commons-ccdi-prod-c3dc,,,,,,,,Public
 CCDI C3DC,c3dc,CCDI,Prod,API,https://clinicalcommons.ccdi.cancer.gov/v1/graphql/,"var assert = require('assert');
 
 $http.post('https://clinicalcommons.ccdi.cancer.gov/v1/graphql/',
@@ -1033,7 +1033,7 @@ $http.post('https://clinicalcommons.ccdi.cancer.gov/v1/graphql/',
     assert.ok('numberOfParticipants' in body.data);
 
   }
-);",,Expand_Data_Commons-ccdi-prod-c3dc,,,,,,,,Public,
+);",,Expand_Data_Commons-ccdi-prod-c3dc,,,,,,,,Public
 CCDI C3DC,c3dc,CCDI,Prod,API Participant Read,https://clinicalcommons.ccdi.cancer.gov/v1/graphql/,"var assert = require('assert');
 $http.post('https://clinicalcommons.ccdi.cancer.gov/v1/graphql/',
   {
@@ -1060,8 +1060,8 @@ $http.post('https://clinicalcommons.ccdi.cancer.gov/v1/graphql/',
       assert.ok(rows[0][field].trim().length > 0, field + ' should not be empty');
     });
   }
-);",,Expand_Data_Commons-ccdi-prod-c3dc,,,,,,,,Public,
-Index of NCI Studies,ins,CCDI,Dev,Portal,https://studycatalog-dev.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-prod-c3dc,,,,,,,,Public
+Index of NCI Studies,ins,CCDI,Dev,Portal,https://studycatalog-dev.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private
 Index of NCI Studies,ins,CCDI,Dev,API,https://studycatalog-dev.cancer.gov/v1/graphql/,"var assert = require('assert');
 
 $http.post(
@@ -1093,7 +1093,7 @@ $http.post(
       'Expected numberOfPrograms to be a non-zero number, got ' + value
     );
   }
-);",,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private
 Index of NCI Studies,ins,CCDI,Dev,API2,https://studycatalog-dev.cancer.gov/service/ping,"""var assert = require('assert');
  
 $http.get('https://studycatalog-dev.cancer.gov/service/ping',
@@ -1110,8 +1110,8 @@ $http.get('https://studycatalog-dev.cancer.gov/service/ping',
     assert.equal(dd.response.body.trim(), 'pong!', 'Expected response body to be ""pong!""');
  
   }
-);""",,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private,
-Index of NCI Studies,ins,CCDI,QA,Portal,https://studycatalog-qa.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private,
+);""",,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private
+Index of NCI Studies,ins,CCDI,QA,Portal,https://studycatalog-qa.cancer.gov,,,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private
 Index of NCI Studies,ins,CCDI,QA,API,https://studycatalog-qa.cancer.gov/v1/graphql,"var assert = require('assert');
 
 $http.post(
@@ -1143,7 +1143,7 @@ $http.post(
       'Expected numberOfPrograms to be a non-zero number, got ' + value
     );
   }
-);",,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private
 Index of NCI Studies,ins,CCDI,QA,API2,https://studycatalog-qa.cancer.gov/service/ping,"""var assert = require('assert');
  
 $http.get('https://studycatalog-qa.cancer.gov/service/ping',
@@ -1160,8 +1160,8 @@ $http.get('https://studycatalog-qa.cancer.gov/service/ping',
     assert.equal(dd.response.body.trim(), 'pong!', 'Expected response body to be ""pong!""');
  
   }
-);""",,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private,
-Index of NCI Studies,ins,CCDI,Stage,Portal,https://studycatalog-stage.cancer.gov,,,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public,
+);""",,Expand_Data_Commons-ccdi-subprod-ins,,,,,,,,Private
+Index of NCI Studies,ins,CCDI,Stage,Portal,https://studycatalog-stage.cancer.gov,,,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public
 Index of NCI Studies,ins,CCDI,Stage,API,https://studycatalog-stage.cancer.gov/v1/graphql,"var assert = require('assert');
 
 $http.post(
@@ -1193,7 +1193,7 @@ $http.post(
       'Expected numberOfPrograms to be a non-zero number, got ' + value
     );
   }
-);",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public,
+);",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public
 Index of NCI Studies,ins,CCDI,Stage,API2,https://studycatalog-stage.cancer.gov/service/ping,"""var assert = require('assert');
  
 $http.get('https://studycatalog-stage.cancer.gov/service/ping',
@@ -1210,8 +1210,8 @@ $http.get('https://studycatalog-stage.cancer.gov/service/ping',
     assert.equal(dd.response.body.trim(), 'pong!', 'Expected response body to be ""pong!""');
  
   }
-);""",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public,
-Index of NCI Studies,ins,CCDI,Prod,Portal,https://studycatalog.cancer.gov,,,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public,
+);""",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public
+Index of NCI Studies,ins,CCDI,Prod,Portal,https://studycatalog.cancer.gov,,,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public
 Index of NCI Studies,ins,CCDI,Prod,API,https://studycatalog.cancer.gov/v1/graphql,"var assert = require('assert');
 
 $http.post(
@@ -1243,7 +1243,7 @@ $http.post(
       'Expected numberOfPrograms to be a non-zero number, got ' + value
     );
   }
-);",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public,
+);",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public
 Index of NCI Studies,ins,CCDI,Prod,API2,https://studycatalog.cancer.gov/service/ping,"""var assert = require('assert');
  
 $http.get('https://studycatalog.cancer.gov/service/ping',
@@ -1260,8 +1260,8 @@ $http.get('https://studycatalog.cancer.gov/service/ping',
     assert.equal(dd.response.body.trim(), 'pong!', 'Expected response body to be ""pong!""');
  
   }
-);""",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public,
-CCDI Datasharing,Datasharing Hub,CCDI,Prod,Portal,https://datasharing.cancer.gov/post/Data/cancer-data-resources/,,,Expand_Data_Commons-ccdi-datasharing-prod,,,,,,,,Public,
+);""",,Expand_Data_Commons-ccdi-prod-ins,,,,,,,,Public
+CCDI Datasharing,Datasharing Hub,CCDI,Prod,Portal,https://datasharing.cancer.gov/post/Data/cancer-data-resources/,,,Expand_Data_Commons-ccdi-datasharing-prod,,,,,,,,Public
 CCDI DCC Federation API Server,DCC,CCDI,Dev,API Subject,https://dcc-dev.ccdi.cancer.gov/api/v1/subject,"var assert = require('assert');
 
 $http.get('https://dcc-dev.ccdi.cancer.gov/api/v1/subject',
@@ -1276,7 +1276,7 @@ $http.get('https://dcc-dev.ccdi.cancer.gov/api/v1/subject',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,Dev,API Sample,https://dcc-dev.ccdi.cancer.gov/api/v1/sample,"var assert = require('assert');
 
 $http.get('https://dcc-dev.ccdi.cancer.gov/api/v1/sample',
@@ -1291,7 +1291,7 @@ $http.get('https://dcc-dev.ccdi.cancer.gov/api/v1/sample',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,Dev,API File,https://dcc-dev.ccdi.cancer.gov/api/v1/file,"var assert = require('assert');
 
 $http.get('https://dcc-dev.ccdi.cancer.gov/api/v1/file',
@@ -1306,7 +1306,7 @@ $http.get('https://dcc-dev.ccdi.cancer.gov/api/v1/file',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,qa,API Subject,https://dcc-qa.ccdi.cancer.gov/api/v1/subject,"var assert = require('assert');
 
 $http.get('https://dcc-qa.ccdi.cancer.gov/api/v1/subject',
@@ -1321,7 +1321,7 @@ $http.get('https://dcc-qa.ccdi.cancer.gov/api/v1/subject',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,qa,API Sample,https://dcc-qa.ccdi.cancer.gov/api/v1/sample,"var assert = require('assert');
 
 $http.get('https://dcc-qa.ccdi.cancer.gov/api/v1/sample',
@@ -1336,7 +1336,7 @@ $http.get('https://dcc-qa.ccdi.cancer.gov/api/v1/sample',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,qa,API File,https://dcc-qa.ccdi.cancer.gov/api/v1/file,"var assert = require('assert');
 
 $http.get('https://dcc-qa.ccdi.cancer.gov/api/v1/file',
@@ -1351,7 +1351,7 @@ $http.get('https://dcc-qa.ccdi.cancer.gov/api/v1/file',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,stage,API Subject,https://dcc-stage.ccdi.cancer.gov/api/v1/subject,"var assert = require('assert');
 
 $http.get('https://dcc-stage.ccdi.cancer.gov/api/v1/subject',
@@ -1366,7 +1366,7 @@ $http.get('https://dcc-stage.ccdi.cancer.gov/api/v1/subject',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,stage,API Sample,https://dcc-stage.ccdi.cancer.gov/api/v1/sample,"var assert = require('assert');
 
 $http.get('https://dcc-stage.ccdi.cancer.gov/api/v1/sample',
@@ -1381,7 +1381,7 @@ $http.get('https://dcc-stage.ccdi.cancer.gov/api/v1/sample',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,stage,API File,https://dcc-stage.ccdi.cancer.gov/api/v1/file,"var assert = require('assert');
 
 $http.get('https://dcc-stage.ccdi.cancer.gov/api/v1/file',
@@ -1396,7 +1396,7 @@ $http.get('https://dcc-stage.ccdi.cancer.gov/api/v1/file',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-subprod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,prod,API Subject,https://dcc.ccdi.cancer.gov/api/v1/subject,"var assert = require('assert');
 
 $http.get('https://dcc.ccdi.cancer.gov/api/v1/subject',
@@ -1411,7 +1411,7 @@ $http.get('https://dcc.ccdi.cancer.gov/api/v1/subject',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-prod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-prod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,prod,API Sample,https://dcc.ccdi.cancer.gov/api/v1/sample,"var assert = require('assert');
 
 $http.get('https://dcc.ccdi.cancer.gov/api/v1/sample',
@@ -1426,7 +1426,7 @@ $http.get('https://dcc.ccdi.cancer.gov/api/v1/sample',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-prod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-prod-dcc,,,,,,,,Private
 CCDI DCC Federation API Server,DCC,CCDI,prod,API File,https://dcc.ccdi.cancer.gov/api/v1/file,"var assert = require('assert');
 
 $http.get('https://dcc.ccdi.cancer.gov/api/v1/file',
@@ -1441,4 +1441,4 @@ $http.get('https://dcc.ccdi.cancer.gov/api/v1/file',
     assert.equal(response.statusCode, 200, 'Expected a 200 OK response.');
     assert.ok(body !== undefined && body !== null, 'Expected a JSON response body.');
   }
-);",,Expand_Data_Commons-ccdi-prod-dcc,,,,,,,,Private,
+);",,Expand_Data_Commons-ccdi-prod-dcc,,,,,,,,Private

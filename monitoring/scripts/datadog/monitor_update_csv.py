@@ -37,22 +37,25 @@ finds each text on the page (see monitors/synthetics/text_checks.py).
                    which test this is. The Datadog test name is built from
                    them, so keep them the same or a new test is created.
   URL              the page or API to test.
-  Validation_Text  the clicks a user makes and the texts that MUST be
-                   shown, split by |, run left to right:
+  Validation_Text  the clicks a user makes, the texts that MUST be shown
+                   and the texts that must NOT be shown, split by |, run
+                   left to right:
                      Click(Datasets)             click Datasets
                      Click(Datasets): Reference  click Datasets, then check
                                                  Reference
                      Reference                   check Reference
                      Optional(Click(Continue))   click it if shown, else go
                                                  on (a popup)
+                     Error(Something went wrong) this text must NOT be shown
+                                                 (exact case); checked at the
+                                                 end, wherever it is written
                    A plain text is checked on the page as it is at that
                    point (before any click: the page as it loads).
-                     Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference
-                   URL-only test: the text must be in the response.
-  Error_Text       ONLY the texts that must NOT be shown, split by |.
-                   Page: checked at the end. URL-only: not in the response.
-                   Validation_Text and Error_Text are for browser (page and
-                   journey) tests. Not used on an API test.
+                     Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference | Error(Request has been terminated)
+                   URL-only test: a text must be in the response; an
+                   Error() text must not be.
+                   Validation_Text is for browser (page and journey) tests.
+                   Not used on an API test.
   Endpoint_Query   an $http script for an API test, with ALL its checks:
                      assert.equal(response.statusCode, 200, '...');
                      assert.ok(Array.isArray(body), '...');
@@ -64,7 +67,8 @@ finds each text on the page (see monitors/synthetics/text_checks.py).
 
 A text to check is plain text: a shown element whose text contains it.
 A click needs the exact text. Upper/lower case does not matter for either,
-nor for Click() and Optional(Click()).
+nor for the keywords Click(), Optional(Click()) and Error(). The text
+inside Error() needs the exact case.
 Do not use | inside a text.
 
 How the script finds a text: anywhere in the page body, including iframes,
@@ -76,10 +80,10 @@ menu, hidden elements) are skipped. Before a click, the test waits up to
 text split over several tags (type one part of it) or drawn in an image.
 
 Example (cBioPortal Portal):
-  Validation_Text  Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference
-  Error_Text       Request has been terminated | Unsuccessful HTTP response
+  Validation_Text  Optional(Click(Continue)): Pediatric Cancer Studies | Click(Datasets): Reference |
+                   Error(Request has been terminated) | Error(Unsuccessful HTTP response)
 Runs: Click Continue (if shown) -> Pediatric Cancer Studies shown -> Click
-Datasets -> Reference shown -> API check -> error texts not shown.
+Datasets -> Reference shown -> error texts not shown.
 
 Example (Datasharing Hub About ODS, checks only after the last click):
   Validation_Text  Optional(Click(Continue)) | Click(About) |
@@ -88,7 +92,7 @@ Example (Datasharing Hub About ODS, checks only after the last click):
 
 Which test is made: Endpoint_Query alone -> API test;
 Validation_Text or Browser_Query on a page -> browser test; URL only ->
-simple HTTP test (Error_Text alone keeps it a simple HTTP test).
+simple HTTP test (Error() texts alone keep it a simple HTTP test).
 An "SSL" test is added for the Prod row named Portal.
 (An older row with ONE Validation_Text and nothing else keeps its original
 single-element check.)
@@ -175,6 +179,7 @@ from monitors.synthetics import (
     set_api_multistep_monitor,
     set_browser_monitor,
     set_ssl_monitor,
+    text_checks,
 )
 from monitors.alerts.fargate import (
     set_fargate_cpu_monitor,
@@ -447,10 +452,11 @@ def setSynthetics(input_url):
                 "location": (row.get("Location") or "").strip().lower(),
                 "query": row["Endpoint_Query"],
                 "browser_query": row["Browser_Query"],
-                "text": row["Validation_Text"],
-                # Optional column; older copies of the CSV do not have it.
-                "error_text": row.get("Error_Text") or "",
             }
+            # Validation_Text holds the checks, clicks and Error(...) texts.
+            # The Error(...) texts are taken out here and used as the texts
+            # that must NOT be shown.
+            api["text"], api["error_text"] = text_checks.split_errors(row["Validation_Text"])
             # On a web page row, an Endpoint_Query script checks the API behind
             # the page. It becomes a step in the browser test instead of an
             # API test.

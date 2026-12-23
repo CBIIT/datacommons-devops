@@ -757,7 +757,8 @@ def _success_and_error_steps(api, project):
                        CONFIG lists, and page rows using the text columns
                        (uses_text_columns). Other rows use it as described at
                        the top of this file (Mode A / Mode B).
-      Error_Text       texts separated by "|" that must NOT be on the page,
+      Error(...)       Validation_Text items that must NOT be on the page
+                       (api["error_text"], see text_checks.split_errors),
                        added after CONFIG.ERROR_TEXTS (each text once).
       Endpoint_Query   $http script for the API call the page's data comes
                        from (see page_api_script). It becomes an HTTP step;
@@ -834,7 +835,7 @@ def _success_and_error_steps(api, project):
 def uses_text_columns(api):
     """
     True for a page row without Browser_Query that uses the text columns in
-    the newer way: several Validation_Text texts ("|"), or an Error_Text.
+    the newer way: several Validation_Text texts ("|"), or an Error() text.
     Older rows with one Validation_Text keep their Mode B check unchanged.
     """
     if (api.get("browser_query") or "").strip():

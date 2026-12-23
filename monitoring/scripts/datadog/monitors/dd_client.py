@@ -375,7 +375,7 @@ def split_texts(value):
 
 
 def error_text_assertions(api):
-    """Body checks from Error_Text: each text must NOT be in the response."""
+    """Body checks from the Error(...) texts: each must NOT be in the response."""
     return [
         {"type": "body", "operator": "doesNotContain", "target": text}
         for text in split_texts(api.get("error_text"))

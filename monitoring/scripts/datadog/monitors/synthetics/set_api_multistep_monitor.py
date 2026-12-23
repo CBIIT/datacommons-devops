@@ -243,10 +243,11 @@ def setmonitor(project, tier, api, notification):
     # Pilot projects only: Content-Type and response-time checks from the
     # strategy's API checklist. Then, for any project, the error texts from
     # the script: assert.ok(!response.body.includes('<text>'), '...');
-    # An API test is defined only by its Endpoint_Query script. Validation_Text
-    # and Error_Text are for browser tests, so they are not used here.
+    # An API test is defined only by its Endpoint_Query script.
+    # Validation_Text (with its Error() texts) is for browser tests, so it
+    # is not used here.
     if (api.get("text") or "").strip() or (api.get("error_text") or "").strip():
-        print("WARNING: {}: Validation_Text / Error_Text are not used on an API "
+        print("WARNING: {}: Validation_Text is not used on an API "
               "test; put the checks in Endpoint_Query.".format(monitor_name))
     assertions.extend(dd_client.pilot_api_assertions(project, api["name"]))
     assertions.extend(_parse_error_texts(script))

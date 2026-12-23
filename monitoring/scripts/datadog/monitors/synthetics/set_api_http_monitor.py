@@ -26,7 +26,7 @@ def setmonitor(project, tier, api, notification):
         assertions.append(
             {"operator": "contains", "type": "body", "target": api["text"]}
         )
-    # Error_Text: texts that must NOT be in the response.
+    # Error(...) texts from Validation_Text: must NOT be in the response.
     assertions.extend(dd_client.error_text_assertions(api))
 
     payload = {
